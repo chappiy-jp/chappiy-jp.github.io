@@ -1,0 +1,1077 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f6f4ef">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="よむよむ">
+<meta name="referrer" content="no-referrer">
+<title>よむよむ 洋書多読</title>
+<style>
+:root{
+  --bg:#f6f4ef; --card:#fff; --ink:#222; --sub:#6b6b6b; --line:#e4e0d8;
+  --accent:#2f6f5e; --accent2:#e9f2ef; --warn:#b5532f; --radius:14px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN",sans-serif;
+  -webkit-text-size-adjust:100%;line-height:1.6}
+header{position:sticky;top:0;z-index:5;background:var(--bg);
+  padding:calc(env(safe-area-inset-top) + 10px) 16px 8px;border-bottom:1px solid var(--line)}
+header h1{font-size:18px;margin:0}
+header .meta{font-size:13px;color:var(--sub)}
+main{padding:14px 16px calc(90px + env(safe-area-inset-bottom));max-width:560px;margin:0 auto}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;background:var(--card);
+  border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;border:0;background:none;padding:10px 0 8px;font-size:12px;color:var(--sub)}
+nav button .ic{display:block;font-size:20px;line-height:1.2}
+nav button.on{color:var(--accent);font-weight:700}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-bottom:14px}
+.btn{display:inline-block;border:0;border-radius:12px;padding:12px 16px;font-size:16px;font-weight:600;
+  background:var(--accent);color:#fff;text-decoration:none;text-align:center;cursor:pointer}
+.btn.sub{background:var(--accent2);color:var(--accent)}
+.btn.ghost{background:none;border:1px solid var(--line);color:var(--ink)}
+.btn.small{padding:8px 12px;font-size:14px}
+.btn:disabled{opacity:.5}
+.row{display:flex;gap:10px}
+.row>.btn{flex:1}
+label{display:block;font-size:14px;color:var(--sub);margin:12px 0 4px}
+input,select,textarea{width:100%;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+.muted{color:var(--sub);font-size:13px}
+.warn{color:var(--warn);font-size:14px}
+h2{font-size:17px;margin:0 0 8px}
+h3{font-size:15px;margin:16px 0 6px}
+.book{display:flex;gap:14px;align-items:flex-start}
+.cover{flex:0 0 auto;width:96px;height:136px;border-radius:6px;overflow:hidden;background:var(--accent2);
+  display:flex;align-items:center;justify-content:center;text-align:center;font-size:12px;color:var(--accent);
+  padding:6px;border:1px solid var(--line)}
+.cover img{width:100%;height:100%;object-fit:cover;display:block}
+.cover.big{width:150px;height:212px;margin:0 auto 12px;font-size:15px}
+.cover.small{width:56px;height:80px;font-size:10px}
+.title{font-weight:700;font-size:17px;line-height:1.35}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.tag{font-size:12px;background:var(--accent2);color:var(--accent);border-radius:999px;padding:2px 8px}
+.lib{font-size:13px;margin-top:6px}
+.lib a{color:var(--accent)}
+.stat{display:flex;gap:10px;text-align:center}
+.stat div{flex:1;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:12px 4px}
+.stat b{display:block;font-size:22px}
+.stat span{font-size:12px;color:var(--sub)}
+.bar{height:10px;background:var(--line);border-radius:5px;overflow:hidden;margin:6px 0}
+.bar i{display:block;height:100%;background:var(--accent)}
+.passage{font-family:Georgia,"Times New Roman",serif;font-size:17px;background:#fffdf8;border-left:4px solid var(--accent);
+  padding:10px 12px;margin:8px 0;border-radius:6px}
+.check{display:flex;align-items:center;gap:8px;font-size:15px;margin:4px 0 14px}
+.check input{width:22px;height:22px}
+ul.plain{list-style:none;padding:0;margin:0}
+ul.plain li{padding:10px 0;border-bottom:1px solid var(--line)}
+.sys{display:block;border:1px solid var(--line);border-radius:10px;padding:10px;margin:6px 0;background:#fff;font-size:15px;width:100%;text-align:left}
+.sys.on{border-color:var(--accent);background:var(--accent2)}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.35);display:flex;align-items:flex-end;justify-content:center;z-index:10}
+.sheet{background:var(--card);width:100%;max-width:560px;border-radius:18px 18px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom))}
+.sheet .btn{display:block;width:100%;margin-top:10px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(80px + env(safe-area-inset-bottom));
+  background:#333;color:#fff;padding:10px 16px;border-radius:999px;font-size:14px;z-index:20}
+.badges{display:flex;flex-wrap:wrap;gap:8px}
+.badge{font-size:13px;border-radius:10px;padding:6px 10px;border:1px solid var(--line);color:var(--sub)}
+.badge.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+a{color:var(--accent)}
+textarea{font-family:inherit}
+</style>
+</head>
+<body>
+<header>
+  <h1>よむよむ 洋書多読</h1>
+  <div class="meta" id="hdr"></div>
+</header>
+<main id="app"></main>
+<nav id="nav">
+  <button data-tab="pick"><span class="ic">📖</span>えらぶ</button>
+  <button data-tab="want"><span class="ic">🔖</span>よみたい</button>
+  <button data-tab="log"><span class="ic">📈</span>きろく</button>
+  <button data-tab="settings"><span class="ic">⚙️</span>せってい</button>
+</nav>
+<script>
+"use strict";
+/* =========================================================
+   候補の本（v2：Oxford Bookworms 全段階＋Macmillan Starter、計250冊）
+   出典：
+   - src "hirakata": 枚方市「Macmillan Readersシリーズ一覧」
+   - src "shizuoka": 静岡市立図書館「Oxford Bookworms」一覧
+   ISBN・YL・語数は上記の図書館一覧の値です（YLの記載がない本は除外）。
+   YL（読みやすさレベル）はSSS英語多読研究会／日本多読学会の指標です。
+   このデータを一般公開する前に、権利者への確認が必要です。
+   ========================================================= */
+var SOURCES = {
+  hirakata: {name:"枚方市 Macmillan Readersシリーズ一覧",
+    url:"https://www.city.hirakata.osaka.jp/cmsfiles/contents/0000034/34042/rist_Macmillan_Readers_series.pdf"},
+  shizuoka: {name:"静岡市立図書館 Oxford Bookworms一覧",
+    url:"https://www.toshokan.city.shizuoka.jp/assets/Oxford%20bookworms.pdf"}
+};
+var BOOKS = [
+["9781405077880", "Alissa", "Macmillan Readers Starter", 0.8, 0.8, 763, "hirakata"],
+["9781405077897", "Blue Fins", "Macmillan Readers Starter", 0.8, 0.8, 665, "hirakata"],
+["9781405077903", "L.A. Detective", "Macmillan Readers Starter", 0.8, 0.8, 714, "hirakata"],
+["9781405077934", "The Magic Barber", "Macmillan Readers Starter", 0.8, 0.8, 536, "hirakata"],
+["9781405077910", "The Lost Ship", "Macmillan Readers Starter", 0.8, 0.8, 734, "hirakata"],
+["9781405077927", "Lucky Number", "Macmillan Readers Starter", 0.8, 0.8, 492, "hirakata"],
+["9781405078009", "In the Frame", "Macmillan Readers Starter", 0.8, 0.8, 548, "hirakata"],
+["9781405077941", "Photo Finish", "Macmillan Readers Starter", 0.8, 0.8, 901, "hirakata"],
+["9781405077965", "Shooting Stars", "Macmillan Readers Starter", 0.8, 0.8, 692, "hirakata"],
+["9780194234115", "A Connecticut Yankee in King Arthur's court", "Oxford Bookworms Starters", 0.8, 0.8, 890, "shizuoka"],
+["9780194234207", "Drive into danger", "Oxford Bookworms Starters", 0.9, 0.9, 1400, "shizuoka"],
+["9780194234122", "Escape", "Oxford Bookworms Starters", 0.8, 0.8, 930, "shizuoka"],
+["9780194234221", "Girl on a motorcycle", "Oxford Bookworms Starters", 0.9, 0.9, 1300, "shizuoka"],
+["9780194234139", "Give us the money", "Oxford Bookworms Starters", 0.8, 0.8, 690, "shizuoka"],
+["9780194234146", "King Arthur", "Oxford Bookworms Starters", 0.8, 0.8, 1140, "shizuoka"],
+["9780194232326", "Oranges in the snow", "Oxford Bookworms Starters", 1.0, 1.2, 1500, "shizuoka"],
+["9780194234160", "Robin Hood", "Oxford Bookworms Starters", 0.8, 0.8, 960, "shizuoka"],
+["9780194234269", "Sally's phone", "Oxford Bookworms Starters", 0.9, 0.9, 1400, "shizuoka"],
+["9780194234306", "Survive!", "Oxford Bookworms Starters", 1.0, 1.2, 1540, "shizuoka"],
+["9780194234184", "Taxi of terror", "Oxford Bookworms Starters", 0.8, 0.8, 970, "shizuoka"],
+["9780194234214", "The fifteenth character", "Oxford Bookworms Starters", 0.9, 0.9, 1400, "shizuoka"],
+["9780194234153", "The ransom of Red Chief", "Oxford Bookworms Starters", 0.8, 0.8, 890, "shizuoka"],
+["9780194234313", "The white stones", "Oxford Bookworms Starters", 1.0, 1.2, 1850, "shizuoka"],
+["9780194234191", "Vampire killer", "Oxford Bookworms Starters", 0.8, 0.8, 1160, "shizuoka"],
+["9780194794336", "The girl with green eyes", "Oxford Bookworms Library Starter", 0.9, 0.9, 1550, "shizuoka"],
+["9780194234283", "Mystery in London", "Oxford Bookworms Library Starter", 1.0, 1.2, 1450, "shizuoka"],
+["9780194786126", "47 ronin : a samurai story from Japan", "Oxford Bookworms Library Stage 1", 2.0, 2.2, 6079, "shizuoka"],
+["9780194789066", "A little princess", "Oxford Bookworms Library Stage 1", 2.0, 2.2, 5840, "shizuoka"],
+["9780194789011", "Aladdin and the enchanted lamp", "Oxford Bookworms Library Stage 1", 2.0, 2.2, 5240, "shizuoka"],
+["9780194789028", "Christmas in Prague", "Oxford Bookworms Library Stage 1", 2.0, 2.2, 4720, "shizuoka"],
+["9780194789059", "Goodbye, Mr Hollywood", "Oxford Bookworms Library Stage 1", 2.0, 2.2, 5200, "shizuoka"],
+["9780194022675", "Hachiko: Japan's most faithful dog", "Oxford Bookworms Library Stage 1", 2.0, 2.2, 4724, "shizuoka"],
+["9780194789295", "Little Lord Fauntleroy", "Oxford Bookworms Library Stage 1", 2.0, 2.2, 7250, "shizuoka"],
+["9780194789080", "Love or money?", "Oxford Bookworms Library Stage 1", 2.0, 2.2, 6010, "shizuoka"],
+["9780194022774", "Maria's summer in London", "Oxford Bookworms Library Stage 1", 2.0, 2.2, 5845, "shizuoka"],
+["9780194789097", "Mary, Queen of Scots", "Oxford Bookworms Library Stage 1", 2.0, 2.2, 6540, "shizuoka"],
+["9780194229494", "Mutiny on the bounty", "Oxford Bookworms Library Stage 1", 2.0, 2.2, 5900, "shizuoka"],
+["9780194789141", "One-way ticket : short stories", "Oxford Bookworms Library Stage 1", 2.0, 2.2, 5520, "shizuoka"],
+["9780194789165", "Pocahontas", "Oxford Bookworms Library Stage 1", 2.0, 2.2, 5320, "shizuoka"],
+["9780194789189", "Remember Miranda", "Oxford Bookworms Library Stage 1", 2.0, 2.2, 5060, "shizuoka"],
+["9780194789196", "Sherlock Holmes and the Duke's son", "Oxford Bookworms Library Stage 1", 2.0, 2.2, 5800, "shizuoka"],
+["9780194789202", "Sherlock Holmes and the sport of kings", "Oxford Bookworms Library Stage 1", 2.0, 2.2, 5925, "shizuoka"],
+["9780194786119", "Shirley Homes and the cyber thief", "Oxford Bookworms Library Stage 1", 2.0, 2.2, 6063, "shizuoka"],
+["9780194793674", "Shirley Homes and the Lithuanian case", "Oxford Bookworms Library Stage 1", 2.0, 2.2, 5856, "shizuoka"],
+["9780194789004", "The adventures of Tom Sawyer", "Oxford Bookworms Library Stage 1", 2.0, 2.2, 5825, "shizuoka"],
+["9780194209328", "The boy-king Tutankhamun", "Oxford Bookworms Library Stage 1", 2.0, 2.2, 5227, "shizuoka"],
+["9780194793681", "The bridge and other love stories", "Oxford Bookworms Library Stage 1", 2.0, 2.2, 5605, "shizuoka"],
+["9780194789042", "The elephant man", "Oxford Bookworms Library Stage 1", 2.0, 2.2, 5400, "shizuoka"],
+["9780194789073", "The lottery winner", "Oxford Bookworms Library Stage 1", 2.0, 2.2, 5655, "shizuoka"],
+["9780194789271", "The meaning of gifts : stories from Turkey", "Oxford Bookworms Library Stage 1", 2.2, 2.4, 5254, "shizuoka"],
+["9780194789103", "The monkey's paw", "Oxford Bookworms Library Stage 1", 2.0, 2.2, 4830, "shizuoka"],
+["9780194789134", "The Omega Files : short stories", "Oxford Bookworms Library Stage 1", 2.0, 2.2, 5830, "shizuoka"],
+["9780194789172", "The president's murderer", "Oxford Bookworms Library Stage 1", 2.0, 2.2, 5270, "shizuoka"],
+["9780194789240", "The witches of Pendle", "Oxford Bookworms Library Stage 1", 2.0, 2.2, 5730, "shizuoka"],
+["9780194789264", "The wizard of Oz", "Oxford Bookworms Library Stage 1", 2.0, 2.2, 5440, "shizuoka"],
+["9780194229555", "Under the moon", "Oxford Bookworms Library Stage 1", 2.0, 2.2, 5400, "shizuoka"],
+["9780194789233", "White death", "Oxford Bookworms Library Stage 1", 2.0, 2.2, 6600, "shizuoka"],
+["9780194790734", "A stranger at Green Knowe", "Oxford Bookworms Library Stage 2", 2.6, 2.8, 6300, "shizuoka"],
+["9780194790505", "Agatha Christie, woman of mystery", "Oxford Bookworms Library Stage 2", 2.6, 2.8, 5955, "shizuoka"],
+["9780194229647", "Alice's adventures in Wonderland", "Oxford Bookworms Library Stage 2", 2.6, 2.8, 5400, "shizuoka"],
+["9780194237956", "Amelia Earhart", "Oxford Bookworms Library Stage 2", 2.6, 2.8, 8703, "shizuoka"],
+["9780194790529", "Anne of Green Gables", "Oxford Bookworms Library Stage 2", 2.6, 2.8, 5860, "shizuoka"],
+["9780194790550", "Dead man's island", "Oxford Bookworms Library Stage 2", 2.6, 2.8, 5215, "shizuoka"],
+["9780194790567", "Death in the freezer", "Oxford Bookworms Library Stage 2", 2.6, 2.8, 6180, "shizuoka"],
+["9780194790581", "Dracula", "Oxford Bookworms Library Stage 2", 2.6, 2.8, 7875, "shizuoka"],
+["9780194790598", "Ear-rings from Frankfurt", "Oxford Bookworms Library Stage 2", 2.6, 2.8, 6422, "shizuoka"],
+["9780194790604", "Five children and it", "Oxford Bookworms Library Stage 2", 2.6, 2.8, 5945, "shizuoka"],
+["9780194793865", "Ghosts international : Troll and other stories", "Oxford Bookworms Library Stage 2", 2.6, 2.8, 6808, "shizuoka"],
+["9780194790611", "Grace Darling", "Oxford Bookworms Library Stage 2", 2.6, 2.8, 6685, "shizuoka"],
+["9780194790628", "Henry VIII and his six wives", "Oxford Bookworms Library Stage 2", 2.6, 2.8, 6310, "shizuoka"],
+["9780194790802", "Love among the haystacks", "Oxford Bookworms Library Stage 2", 2.6, 2.8, 7030, "shizuoka"],
+["9780194229791", "Matty Doolin", "Oxford Bookworms Library Stage 2", 2.6, 2.8, 6600, "shizuoka"],
+["9780194624343", "Muhammad Ali", "Oxford Bookworms Library Stage 2", 2.6, 2.8, 7419, "shizuoka"],
+["9780194790673", "New Yorkers : short stories", "Oxford Bookworms Library Stage 2", 2.6, 2.8, 5895, "shizuoka"],
+["9780194790833", "Red dog", "Oxford Bookworms Library Stage 2", 2.6, 2.8, 7662, "shizuoka"],
+["9780194229838", "Return to earth", "Oxford Bookworms Library Stage 2", 2.6, 2.8, 5700, "shizuoka"],
+["9780194024204", "Sherlock Holmes more short stories", "Oxford Bookworms Library Stage 2", 2.6, 2.8, 8351, "shizuoka"],
+["9780194790710", "Sherlock Holmes short stories", "Oxford Bookworms Library Stage 2", 2.6, 2.8, 6280, "shizuoka"],
+["9780194793612", "Songs from the soul : stories from around the world", "Oxford Bookworms Library Stage 2", 2.6, 2.8, 5963, "shizuoka"],
+["9780194024020", "Stephen Hawking", "Oxford Bookworms Library Stage 2", 2.6, 2.8, 6406, "shizuoka"],
+["9780194790727", "Stories from the five towns", "Oxford Bookworms Library Stage 2", 2.6, 2.8, 5540, "shizuoka"],
+["9780194790796", "Tales from Longpuddle", "Oxford Bookworms Library Stage 2", 2.6, 2.8, 6490, "shizuoka"],
+["9780194790635", "The adventures of Huckleberry Finn", "Oxford Bookworms Library Stage 2", 2.6, 2.8, 6180, "shizuoka"],
+["9780194229661", "The Canterville ghost", "Oxford Bookworms Library Stage 2", 2.6, 2.8, 5500, "shizuoka"],
+["9780194790543", "The children of the New Forest", "Oxford Bookworms Library Stage 2", 2.6, 2.8, 6605, "shizuoka"],
+["9780194790574", "The death of Karen Silkwood", "Oxford Bookworms Library Stage 2", 2.6, 2.8, 5585, "shizuoka"],
+["9780194790642", "The jungle book", "Oxford Bookworms Library Stage 2", 2.6, 2.8, 6510, "shizuoka"],
+["9780194229845", "The life and strange surprising adventures of Robinson Crusoe", "Oxford Bookworms Library Stage 2", 2.6, 2.8, 7300, "shizuoka"],
+["9780194229906", "The life and times of William Shakespeare", "Oxford Bookworms Library Stage 2", 2.6, 2.8, 9072, "shizuoka"],
+["9780194790864", "The love of a king", "Oxford Bookworms Library Stage 2", 2.6, 2.8, 6150, "shizuoka"],
+["9780194790789", "The murders in the Rue Morgue", "Oxford Bookworms Library Stage 2", 2.6, 2.8, 6995, "shizuoka"],
+["9780194790666", "The mystery of Allegra", "Oxford Bookworms Library Stage 2", 2.6, 2.8, 6115, "shizuoka"],
+["9780194790680", "The piano", "Oxford Bookworms Library Stage 2", 2.6, 2.8, 6070, "shizuoka"],
+["9780194790871", "The pit and the pendulum and other stories", "Oxford Bookworms Library Stage 2", 2.6, 2.8, 6000, "shizuoka"],
+["9780194237895", "The prince and the pauper", "Oxford Bookworms Library Stage 2", 2.6, 2.8, 9304, "shizuoka"],
+["9780194790772", "The year of sharing", "Oxford Bookworms Library Stage 2", 2.6, 2.8, 6390, "shizuoka"],
+["9780194229883", "Too old to rock and roll : and other stories", "Oxford Bookworms Library Stage 2", 2.6, 2.8, 5900, "shizuoka"],
+["9780194024112", "Twelve years a slave", "Oxford Bookworms Library Stage 2", 2.6, 2.8, 9252, "shizuoka"],
+["9780194790758", "Voodoo island", "Oxford Bookworms Library Stage 2", 2.6, 2.8, 5910, "shizuoka"],
+["9780194791137", "A Christmas carol", "Oxford Bookworms Library Stage 3", 3.2, 3.4, 10385, "shizuoka"],
+["9780194791403", "A cup of kindness : stories from the Scotland", "Oxford Bookworms Library Stage 3", 3.2, 3.4, 11205, "shizuoka"],
+["9780194791250", "A pair of ghostly hands and other stories", "Oxford Bookworms Library Stage 3", 3.2, 3.4, 9600, "shizuoka"],
+["9780194791083", "As the inspector said and other stories", "Oxford Bookworms Library Stage 3", 3.2, 3.4, 9600, "shizuoka"],
+["9780194791120", "Chemical secret", "Oxford Bookworms Library Stage 3", 3.2, 3.4, 10150, "shizuoka"],
+["9780194791977", "Dancing with strangers : stories from Africa", "Oxford Bookworms Library Stage 3", 3.2, 3.4, 11990, "shizuoka"],
+["9780194791168", "Frankenstein", "Oxford Bookworms Library Stage 3", 3.2, 3.4, 9685, "shizuoka"],
+["9780194791151", "Ethan Frome", "Oxford Bookworms Library Stage 3", 3.2, 3.4, 10700, "shizuoka"],
+["9780194230049", "Go, lovely Rose and other stories", "Oxford Bookworms Library Stage 3", 3.2, 3.4, 7800, "shizuoka"],
+["9780194791175", "Goldfish", "Oxford Bookworms Library Stage 3", 3.2, 3.4, 10100, "shizuoka"],
+["9780194791199", "Justice", "Oxford Bookworms Library Stage 3", 3.2, 3.4, 10420, "shizuoka"],
+["9780194791205", "Kidnapped : the adventures of David Balfour in the year 1751", "Oxford Bookworms Library Stage 3", 3.2, 3.4, 12435, "shizuoka"],
+["9780194791229", "Love story", "Oxford Bookworms Library Stage 3", 3.2, 3.4, 8755, "shizuoka"],
+["9780194230094", "Moondial", "Oxford Bookworms Library Stage 3", 3.2, 3.4, 11000, "shizuoka"],
+["9780194791243", "On the edge", "Oxford Bookworms Library Stage 3", 3.2, 3.4, 10300, "shizuoka"],
+["9780194209304", "Othello", "Oxford Bookworms Library Stage 3", 3.2, 3.4, 10760, "shizuoka"],
+["9780194792844", "Playing with fire : stories from the Pacific Rim", "Oxford Bookworms Library Stage 3", 3.2, 3.4, 12589, "shizuoka"],
+["9780194791441", "Rabbit-proof fence", "Oxford Bookworms Library Stage 3", 3.2, 3.4, 10600, "shizuoka"],
+["9780194791304", "Skyjack!", "Oxford Bookworms Library Stage 3", 3.2, 3.4, 8685, "shizuoka"],
+["9780194791328", "Tales of mystery and imagination", "Oxford Bookworms Library Stage 3", 3.2, 3.4, 11960, "shizuoka"],
+["9780194791090", "The Bronte story", "Oxford Bookworms Library Stage 3", 3.2, 3.4, 10600, "shizuoka"],
+["9780194791106", "The call of the wild", "Oxford Bookworms Library Stage 3", 3.2, 3.4, 10965, "shizuoka"],
+["9780194229982", "The card", "Oxford Bookworms Library Stage 3", 3.2, 3.4, 11000, "shizuoka"],
+["9780194230018", "The Crown of violet", "Oxford Bookworms Library Stage 3", 3.2, 3.4, 11000, "shizuoka"],
+["9780194786157", "The kiss : love stories from North America", "Oxford Bookworms Library Stage 3", 3.2, 3.4, 12732, "shizuoka"],
+["9780194791212", "The last Sherlock Holmes story", "Oxford Bookworms Library Stage 3", 3.2, 3.4, 9680, "shizuoka"],
+["9780194791397", "The long white cloud : stories from New Zealand", "Oxford Bookworms Library Stage 3", 3.2, 3.4, 11150, "shizuoka"],
+["9780194793872", "The mysterious death of Charles Bravo", "Oxford Bookworms Library Stage 3", 3.2, 3.4, 11550, "shizuoka"],
+["9780194791267", "The picture of Dorian Gray", "Oxford Bookworms Library Stage 3", 3.2, 3.4, 10245, "shizuoka"],
+["9780194791274", "The prisoner of Zenda", "Oxford Bookworms Library Stage 3", 3.2, 3.4, 10710, "shizuoka"],
+["9780194791281", "The railway children", "Oxford Bookworms Library Stage 3", 3.2, 3.4, 9295, "shizuoka"],
+["9780194791311", "The star zoo", "Oxford Bookworms Library Stage 3", 3.2, 3.4, 8915, "shizuoka"],
+["9780194791335", "The three strangers and other stories", "Oxford Bookworms Library Stage 3", 3.2, 3.4, 11680, "shizuoka"],
+["9780194791373", "The wind in the willows", "Oxford Bookworms Library Stage 3", 3.2, 3.4, 11540, "shizuoka"],
+["9780194791342", "Through the looking-glass : and what Alice found there", "Oxford Bookworms Library Stage 3", 3.2, 3.4, 10605, "shizuoka"],
+["9780194791359", "Tooth and claw : short stories", "Oxford Bookworms Library Stage 3", 3.2, 3.4, 8255, "shizuoka"],
+["9780194791366", "Who, sir? Me, sir?", "Oxford Bookworms Library Stage 3", 3.2, 3.4, 10296, "shizuoka"],
+["9780194786133", "William Shakespeare's A midsummer nights dream", "Oxford Bookworms Library Stage 3", 3.2, 3.4, 11167, "shizuoka"],
+["9780194230230", "Wyatt's hurricane", "Oxford Bookworms Library Stage 3", 3.2, 3.4, 11000, "shizuoka"],
+["9780194238021", "20,000 leagues under the sea", "Oxford Bookworms Library Stage 4", 3.8, 4.0, 15748, "shizuoka"],
+["9780194230575", "A dubious legacy", "Oxford Bookworms Library Stage 4", 3.8, 4.0, 16000, "shizuoka"],
+["9780194230407", "A morbid taste for bones", "Oxford Bookworms Library Stage 4", 3.8, 4.0, 16000, "shizuoka"],
+["9780194791878", "A tale of two cities", "Oxford Bookworms Library Stage 4", 3.8, 4.0, 14850, "shizuoka"],
+["9780194794602", "A time of waiting : stories from around the world", "Oxford Bookworms Library Stage 4", 3.8, 4.0, 13874, "shizuoka"],
+["9780194625340", "Brothers in arms", "Oxford Bookworms Library Stage 4", 3.8, 4.0, 16143, "shizuoka"],
+["9780194791670", "Cranford", "Oxford Bookworms Library Stage 4", 3.8, 4.0, 15015, "shizuoka"],
+["9780194791687", "Death of an Englishman", "Oxford Bookworms Library Stage 4", 3.8, 4.0, 14815, "shizuoka"],
+["9780194791694", "Desert, mountain, sea", "Oxford Bookworms Library Stage 4", 3.8, 4.0, 15580, "shizuoka"],
+["9780194786164", "Eat, pray, love : one woman's search for everything", "Oxford Bookworms Library Stage 4", 3.8, 4.0, 18805, "shizuoka"],
+["9780194791731", "Gulliver's travels", "Oxford Bookworms Library Stage 4", 3.8, 4.0, 15325, "shizuoka"],
+["9780194791779", "Lorna Doone", "Oxford Bookworms Library Stage 4", 3.8, 4.0, 17000, "shizuoka"],
+["9780194791816", "Persuasion", "Oxford Bookworms Library Stage 4", 3.8, 4.0, 19370, "shizuoka"],
+["9780194230421", "Reflex", "Oxford Bookworms Library Stage 4", 3.8, 4.0, 16000, "shizuoka"],
+["9780194791649", "The African Queen", "Oxford Bookworms Library Stage 4", 3.8, 4.0, 15250, "shizuoka"],
+["9780194791656", "The big sleep", "Oxford Bookworms Library Stage 4", 3.8, 4.0, 15960, "shizuoka"],
+["9780194791724", "The eagle of the ninth", "Oxford Bookworms Library Stage 4", 3.8, 4.0, 14950, "shizuoka"],
+["9780194791748", "The hound of the Baskervilles", "Oxford Bookworms Library Stage 4", 3.8, 4.0, 19330, "shizuoka"],
+["9780194791984", "The price of peace : stories from Africa", "Oxford Bookworms Library Stage 4", 3.8, 4.0, 16068, "shizuoka"],
+["9780194791830", "The scarlet letter", "Oxford Bookworms Library Stage 4", 3.8, 4.0, 15965, "shizuoka"],
+["9780194230452", "The silver sword", "Oxford Bookworms Library Stage 4", 3.8, 4.0, 15000, "shizuoka"],
+["9780194791861", "The songs of distant earth and other stories", "Oxford Bookworms Library Stage 4", 3.8, 4.0, 15210, "shizuoka"],
+["9780194230322", "The strange case of Dr Jekyll and Mr Hyde", "Oxford Bookworms Library Stage 4", 3.8, 4.0, 13000, "shizuoka"],
+["9780194791915", "The unquiet grave : short stories", "Oxford Bookworms Library Stage 4", 3.8, 4.0, 15860, "shizuoka"],
+["9780194791892", "Three men in a boat", "Oxford Bookworms Library Stage 4", 3.8, 4.0, 18055, "shizuoka"],
+["9780194791908", "Treasure island", "Oxford Bookworms Library Stage 4", 3.8, 4.0, 15125, "shizuoka"],
+["9780194230537", "We didn't mean to go to sea", "Oxford Bookworms Library Stage 4", 3.8, 4.0, 16000, "shizuoka"],
+["9780194792196", "David Copperfield", "Oxford Bookworms Library Stage 5", 4.5, 5.0, 24770, "shizuoka"],
+["9780194792219", "Deadlock", "Oxford Bookworms Library Stage 5", 4.5, 5.0, 22610, "shizuoka"],
+["9780194792226", "Do androids dream of electric sheep?", "Oxford Bookworms Library Stage 5", 4.5, 5.0, 31300, "shizuoka"],
+["9780194792233", "Far from the madding crowd", "Oxford Bookworms Library Stage 5", 4.5, 5.0, 24490, "shizuoka"],
+["9780194792257", "Ghost stories", "Oxford Bookworms Library Stage 5", 4.5, 5.0, 22720, "shizuoka"],
+["9780194792264", "Great expectations", "Oxford Bookworms Library Stage 5", 4.5, 5.0, 24045, "shizuoka"],
+["9780194230681", "Heat and dust", "Oxford Bookworms Library Stage 5", 4.5, 5.0, 21000, "shizuoka"],
+["9780194792288", "I, robot : short stories", "Oxford Bookworms Library Stage 5", 4.5, 5.0, 22500, "shizuoka"],
+["9780194230704", "Jeeves and friends : short stories", "Oxford Bookworms Library Stage 5", 4.5, 5.0, 21500, "shizuoka"],
+["9780194792301", "King's ransom", "Oxford Bookworms Library Stage 5", 4.5, 5.0, 24330, "shizuoka"],
+["9780194238090", "Little Dorrit", "Oxford Bookworms Library Stage 5", 4.5, 5.0, 25189, "shizuoka"],
+["9780194614429", "Sense and sensibility", "Oxford Bookworms Library Stage 5", 4.5, 5.0, 24345, "shizuoka"],
+["9780194792158", "The accidental tourist", "Oxford Bookworms Library Stage 5", 4.5, 5.0, 24810, "shizuoka"],
+["9780194792189", "The bride price", "Oxford Bookworms Library Stage 5", 4.5, 5.0, 22620, "shizuoka"],
+["9780194792240", "The garden party and other stories", "Oxford Bookworms Library Stage 5", 4.5, 5.0, 22665, "shizuoka"],
+["9780194792318", "The riddle of the sands", "Oxford Bookworms Library Stage 5", 4.5, 5.0, 22885, "shizuoka"],
+["9780194792325", "This rough magic", "Oxford Bookworms Library Stage 5", 4.5, 5.0, 24750, "shizuoka"],
+["9780194792714", "A passage to India", "Oxford Bookworms Library Stage 6", 5.5, 6.0, 29773, "shizuoka"],
+["9780194792530", "American crime stories", "Oxford Bookworms Library Stage 6", 5.5, 6.0, 26500, "shizuoka"],
+["9780194792547", "Barchester towers", "Oxford Bookworms Library Stage 6", 5.5, 6.0, 29520, "shizuoka"],
+["9780194792561", "Cry freedom", "Oxford Bookworms Library Stage 6", 5.5, 6.0, 29420, "shizuoka"],
+["9780194230827", "Deadheads", "Oxford Bookworms Library Stage 6", 5.5, 6.0, 21000, "shizuoka"],
+["9780194230834", "Decline and fall", "Oxford Bookworms Library Stage 6", 5.5, 6.0, 29000, "shizuoka"],
+["9780194230841", "Dublin people : short stories", "Oxford Bookworms Library Stage 6", 5.5, 6.0, 27000, "shizuoka"],
+["9780194794206", "Gazing at stars : stories from Asia", "Oxford Bookworms Library Stage 6", 5.5, 6.0, 28539, "shizuoka"],
+["9780194614443", "Jane Eyre", "Oxford Bookworms Library Stage 6", 5.5, 6.0, 31360, "shizuoka"],
+["9780194792653", "Night without end", "Oxford Bookworms Library Stage 6", 5.5, 6.0, 26720, "shizuoka"],
+["9780194792660", "Oliver Twist", "Oxford Bookworms Library Stage 6", 5.5, 6.0, 26560, "shizuoka"],
+["9780194792677", "Pride and prejudice", "Oxford Bookworms Library Stage 6", 5.5, 6.0, 29455, "shizuoka"],
+["9780194792608", "The enemy", "Oxford Bookworms Library Stage 6", 5.5, 6.0, 28850, "shizuoka"],
+["9780194792639", "The Joy Luck Club", "Oxford Bookworms Library Stage 6", 5.5, 6.0, 31120, "shizuoka"],
+["9780194792691", "Vanity Fair", "Oxford Bookworms Library Stage 6", 5.5, 6.0, 32940, "shizuoka"],
+["9780194233798", "Animals in danger", "Oxford Bookworms Factfiles Stage 1", 2.0, 2.2, 5140, "shizuoka"],
+["9780194236270", "Deserts", "Oxford Bookworms Factfiles Stage 1", 2.0, 2.2, 5519, "shizuoka"],
+["9780194228701", "Diana : Princess of Wales", "Oxford Bookworms Factfiles Stage 1", 1.8, 2.0, 3200, "shizuoka"],
+["9780194233804", "England", "Oxford Bookworms Factfiles Stage 1", 2.0, 2.2, 4640, "shizuoka"],
+["9780194228466", "Flight", "Oxford Bookworms Factfiles Stage 1", 1.8, 2.0, 2900, "shizuoka"],
+["9780194236690", "Japan", "Oxford Bookworms Factfiles Stage 1", 2.0, 2.2, 5354, "shizuoka"],
+["9780194237888", "John Lennon", "Oxford Bookworms Factfiles Stage 1", 2.0, 2.2, 5798, "shizuoka"],
+["9780194228107", "Kings and queens of Britain", "Oxford Bookworms Factfiles Stage 1", 1.8, 2.0, 3200, "shizuoka"],
+["9780194233743", "London", "Oxford Bookworms Factfiles Stage 1", 2.0, 2.2, 4800, "shizuoka"],
+["9780194233736", "New York", "Oxford Bookworms Factfiles Stage 1", 2.0, 2.2, 4640, "shizuoka"],
+["9780194228497", "Scotland", "Oxford Bookworms Factfiles Stage 1", 1.8, 2.0, 3200, "shizuoka"],
+["9780194236195", "Titanic", "Oxford Bookworms Factfiles Stage 1", 2.0, 2.2, 5600, "shizuoka"],
+["9780194233583", "Washington D.C.", "Oxford Bookworms Factfiles Stage 1", 1.8, 2.0, 3200, "shizuoka"],
+["9780194787277", "Weddings", "Oxford Bookworms Factfiles Stage 1", 2.0, 2.2, 5865, "shizuoka"],
+["9780194236683", "William and Kate", "Oxford Bookworms Factfiles Stage 1", 2.0, 2.2, 5132, "shizuoka"],
+["9780194232050", "California", "Oxford Bookworms Factfiles Stage 2", 2.6, 2.8, 3600, "shizuoka"],
+["9780194787307", "Chocolate", "Oxford Bookworms Factfiles Stage 2", 2.6, 2.8, 6591, "shizuoka"],
+["9780194236317", "Climate change", "Oxford Bookworms Factfiles Stage 2", 2.6, 2.8, 7193, "shizuoka"],
+["9780194233859", "Ireland", "Oxford Bookworms Factfiles Stage 2", 2.6, 2.8, 7120, "shizuoka"],
+["9780194236720", "John F. Kennedy", "Oxford Bookworms Factfiles Stage 2", 2.6, 2.8, 6857, "shizuoka"],
+["9780194236706", "Leonardo da Vinci", "Oxford Bookworms Factfiles Stage 2", 2.6, 2.8, 7033, "shizuoka"],
+["9780194236393", "Marco Polo and the Silk Road", "Oxford Bookworms Factfiles Stage 2", 2.6, 2.8, 6700, "shizuoka"],
+["9780194232937", "Nursing", "Oxford Bookworms Factfiles Stage 2", 2.6, 2.8, 4200, "shizuoka"],
+["9780194794435", "Oceans", "Oxford Bookworms Factfiles Stage 2", 2.6, 2.8, 6778, "shizuoka"],
+["9780194228473", "Oxford", "Oxford Bookworms Factfiles Stage 2", 2.6, 2.8, 3600, "shizuoka"],
+["9780194233835", "Seasons and celebrations", "Oxford Bookworms Factfiles Stage 2", 2.6, 2.8, 6508, "shizuoka"],
+["9780194236355", "The beautiful game", "Oxford Bookworms Factfiles Stage 2", 2.6, 2.8, 7015, "shizuoka"],
+["9780194232036", "U.F.O.s", "Oxford Bookworms Factfiles Stage 2", 2.6, 2.8, 3600, "shizuoka"],
+["9780194228077", "Under the ground", "Oxford Bookworms Factfiles Stage 2", 2.6, 2.8, 3600, "shizuoka"],
+["9780194237765", "World wonders", "Oxford Bookworms Factfiles Stage 2", 2.6, 2.8, 6738, "shizuoka"],
+["9780194236744", "Animal kingdom", "Oxford Bookworms Factfiles Stage 3", 3.2, 3.4, 7825, "shizuoka"],
+["9780194794466", "Dinosaurs", "Oxford Bookworms Factfiles Stage 3", 3.2, 3.4, 10021, "shizuoka"],
+["9780194228695", "Food and drink in Britain", "Oxford Bookworms Factfiles Stage 3", 3.2, 3.4, 5600, "shizuoka"],
+["9780194236478", "Formula One", "Oxford Bookworms Factfiles Stage 3", 3.2, 3.4, 10645, "shizuoka"],
+["9780194794480", "Future energy", "Oxford Bookworms Factfiles Stage 3", 3.2, 3.4, 10244, "shizuoka"],
+["9780194233934", "Martin Luther King", "Oxford Bookworms Factfiles Stage 3", 3.2, 3.4, 9871, "shizuoka"],
+["9780194236737", "Space", "Oxford Bookworms Factfiles Stage 3", 3.2, 3.4, 9311, "shizuoka"],
+["9780194228114", "The cinema", "Oxford Bookworms Factfiles Stage 3", 3.2, 3.4, 5600, "shizuoka"],
+["9780194228725", "The Olympic Games", "Oxford Bookworms Factfiles Stage 3", 3.2, 3.4, 6300, "shizuoka"],
+["9780194236430", "The Everest story", "Oxford Bookworms Factfiles Stage 3", 3.2, 3.4, 10150, "shizuoka"],
+["9780194236751", "The human body", "Oxford Bookworms Factfiles Stage 3", 3.2, 3.4, 10489, "shizuoka"],
+["9780194233958", "Disaster!", "Oxford Bookworms Factfiles Stage 4", 3.8, 4.0, 15000, "shizuoka"],
+["9780194237802", "Gandhi", "Oxford Bookworms Factfiles Stage 4", 3.8, 4.0, 17000, "shizuoka"],
+["9780194233941", "Great crimes", "Oxford Bookworms Factfiles Stage 4", 3.8, 4.0, 15000, "shizuoka"],
+["9780194233965", "Nelson Mandela", "Oxford Bookworms Factfiles Stage 4", 3.8, 4.0, 16300, "shizuoka"],
+["9780194235013", "A ghost in love and other plays", "Oxford Bookworms Playscripts Stage 1", 2.0, 2.2, 5561, "shizuoka"],
+["9780194235006", "Five short plays", "Oxford Bookworms Playscripts Stage 1", 2.0, 2.2, 4828, "shizuoka"],
+["9780194235037", "Sherlock Holmes : two plays", "Oxford Bookworms Playscripts Stage 1", 2.0, 2.2, 5795, "shizuoka"],
+["9780194235358", "The butler did it and other plays", "Oxford Bookworms Playscripts Stage 1", 2.0, 2.2, 5925, "shizuoka"],
+["9780194228558", "The murder of Mary Jones", "Oxford Bookworms Playscripts Stage 1", 1.8, 2.0, 5800, "shizuoka"],
+["9780194228572", "Much ado about nothing", "Oxford Bookworms Playscripts Stage 2", 2.4, 2.6, 5400, "shizuoka"],
+["9780194232166", "One thousand dollars and other plays", "Oxford Bookworms Playscripts Stage 2", 2.4, 2.6, 4900, "shizuoka"],
+["9780194228527", "Romeo & Juliet", "Oxford Bookworms Playscripts Stage 2", 2.4, 2.6, 5600, "shizuoka"]
+].map(function(r){return {isbn:r[0],title:r[1],series:r[2],ylMin:r[3],ylMax:r[4],yl:(r[3]+r[4])/2,words:r[5],src:r[6],isbns:[r[0]]};});
+/* 同じ本の別の版（ISBNが違う）。どれか1つが図書館にあれば「ある」とみなします。
+   9780194790659：柏市立図書館の所蔵資料のISBN（2026/12/15 同館の蔵書検索で確認） */
+var ALT_ISBNS = {
+  "9780194229791": ["9780194790659"]   // Matty Doolin
+};
+BOOKS.forEach(function(b){ if(ALT_ISBNS[b.isbn]) b.isbns = b.isbns.concat(ALT_ISBNS[b.isbn]); });
+
+var PREFS = ["北海道","青森県","岩手県","宮城県","秋田県","山形県","福島県","茨城県","栃木県","群馬県","埼玉県","千葉県","東京都","神奈川県","新潟県","富山県","石川県","福井県","山梨県","長野県","岐阜県","静岡県","愛知県","三重県","滋賀県","京都府","大阪府","兵庫県","奈良県","和歌山県","鳥取県","島根県","岡山県","広島県","山口県","徳島県","香川県","愛媛県","高知県","福岡県","佐賀県","長崎県","熊本県","大分県","宮崎県","鹿児島県","沖縄県"];
+
+/* レベル判定用の短文（このアプリ用に書いたもの。YLの公式な判定ではありません） */
+var PLACEMENT = [
+ {lv:0.8, text:"Tom has a red ball. He throws the ball. His dog runs. The dog gets the ball. Tom is happy. The dog is happy, too."},
+ {lv:1.0, text:"Mika gets up at seven every morning. Today it is raining, so she takes the bus to work. On the bus, she sees an old friend from school. They talk and laugh. Mika is late for work, but she does not mind."},
+ {lv:1.8, text:"When Ken opened the old box in his grandfather's house, he found a letter. It was written fifty years ago, and it was addressed to a woman he had never heard of. Ken decided to find out who she was, and why the letter had never been sent."}
+];
+var MILESTONES = [10000,30000,50000,100000,300000,1000000];
+var STEP = {easy:0.1, ok:0.03, hard:-0.1};   // 読後の3択でレベルを動かす幅
+var LV_MIN = 0.5, LV_MAX = 6.0, RANGE = 0.3;
+var HELD_CACHE_MS = 12*60*60*1000;           // 「蔵書あり」の結果（貸出状況）を使い回す時間：12時間
+var NONE_CACHE_MS = 30*24*60*60*1000;        // 「蔵書なし」の結果を使い回す時間：30日
+var FIRST_BATCH = 30;                        // 最初の照会は、いまのレベルに近い30冊だけにして早く結果を出す
+var POLL_MS = 2500;                          // 再取得の間隔（仕様：2秒以上）
+var SESSION_MAX_MS = 3*60*1000;              // 1回の照会で結果を待つ上限（3分）
+var QUOTA_PER_HOUR = 900;                    // カーリルの上限は1時間あたり1000冊（キー・IPごと）。余裕を残して900冊で止める
+var DATA_VER = 2;
+
+/* ---------- 保存 ---------- */
+var KEY = "yomuyomu_v1";
+function defaults(){
+  return {appkey:"", pref:"千葉県", city:"柏市", systemid:"", systemname:"", libs:{},
+    level:null, covers:true, books:{}, log:[], holdings:{}, custom:{}, quota:[], dataVer:DATA_VER};
+}
+var S = (function(){
+  try{
+    var s = JSON.parse(localStorage.getItem(KEY)||"null");
+    if(s){
+      var d=defaults(); for(var k in d){ if(!(k in s)) s[k]=d[k]; }
+      // v1の照会結果は不具合で正しくない可能性があるため捨てる（記録・設定は残す）
+      if(s.dataVer!==DATA_VER){ s.holdings = {}; s.dataVer = DATA_VER; }
+      return s;
+    }
+  }catch(e){}
+  return defaults();
+})();
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){ toast("保存できませんでした"); } }
+
+/* ---------- 本の一覧（候補＋自分で追加した本） ---------- */
+function customBooks(){
+  return Object.keys(S.custom||{}).map(function(i){
+    var c = S.custom[i];
+    return {isbn:i, title:c.title||("ISBN "+i), series:"自分で追加した本", ylMin:c.ylMin, ylMax:c.ylMax,
+      yl:(c.ylMin+c.ylMax)/2, words:c.words||0, src:"custom", isbns:[i]};
+  });
+}
+function allBooks(){ return BOOKS.concat(customBooks()); }
+function findBook(isbn){
+  var list = allBooks();
+  for(var i=0;i<list.length;i++){ if(list[i].isbn===isbn) return list[i]; }
+  return null;
+}
+
+/* ---------- 小道具 ---------- */
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
+function safeUrl(u){ return (typeof u==="string" && /^https?:\/\//i.test(u)) ? u : ""; }
+function isbn10(i13){
+  if(!/^978\d{10}$/.test(i13)) return i13;
+  var b = i13.slice(3,12), s=0;
+  for(var i=0;i<9;i++) s += (+b[i])*(10-i);
+  var c = (11 - s%11)%11;
+  return b + (c===10?"X":String(c));
+}
+function valid13(i){
+  if(!/^97[89]\d{10}$/.test(i)) return false;
+  var s=0; for(var k=0;k<12;k++) s += (+i[k])*(k%2?3:1);
+  return (10 - s%10)%10 === +i[12];
+}
+function to13(i10){
+  var b = "978"+i10.slice(0,9), s=0;
+  for(var k=0;k<12;k++) s += (+b[k])*(k%2?3:1);
+  return b + ((10 - s%10)%10);
+}
+function valid10(i){
+  if(!/^\d{9}[\dX]$/.test(i)) return false;
+  var s=0; for(var k=0;k<10;k++) s += (i[k]==="X"?10:+i[k])*(10-k);
+  return s%11===0;
+}
+// 文字列からISBNを取り出して13桁にそろえる（全角・ハイフン・空白に対応）
+function extractIsbns(text){
+  var t = String(text||"").replace(/[０-９Ｘｘ]/g,function(c){ return c==="Ｘ"||c==="ｘ" ? "X" : String.fromCharCode(c.charCodeAt(0)-0xFEE0); })
+    .replace(/[‐－―ー−–—]/g,"-");
+  var m = t.match(/(?:97[89][\d\- ]{10,16}\d)|(?:\d[\d\- ]{8,12}[\dXx])/g) || [];
+  var out = [];
+  m.forEach(function(s){
+    var d = s.replace(/[\- ]/g,"").toUpperCase();
+    var i13 = null;
+    if(d.length===13 && valid13(d)) i13 = d;
+    else if(d.length===10 && valid10(d)) i13 = to13(d);
+    if(i13 && out.indexOf(i13)<0) out.push(i13);
+  });
+  return out;
+}
+function fmt(n){ return Number(n).toLocaleString("ja-JP"); }
+function yl(b){ return b.ylMin===b.ylMax ? b.ylMin.toFixed(1) : b.ylMin.toFixed(1)+"〜"+b.ylMax.toFixed(1); }
+function clampLv(v){ return Math.round(Math.min(LV_MAX, Math.max(LV_MIN, v))*100)/100; }
+function totalWords(){ return S.log.reduce(function(a,r){return a+(r.words||0);},0); }
+function toast(msg){
+  var t=document.createElement("div"); t.className="toast"; t.textContent=msg;
+  document.body.appendChild(t); setTimeout(function(){t.remove();},2600);
+}
+function sleep(ms){ return new Promise(function(r){setTimeout(r,ms);}); }
+
+/* ---------- カーリル図書館API（JSONP） ----------
+   仕様：https://calil.jp/doc/api_ref.html
+   - 蔵書検索 /check：appkey・isbn（カンマ区切り）・systemid を送る。
+     continue=1 のあいだは session を付けて2秒以上あけて再取得する（このときも appkey が必要）。
+   - 1時間あたり1000冊まで（キー・IPごと）。1回の検索は100冊まで。 */
+var cbSeq = 0;
+function jsonp(base, params){
+  return new Promise(function(resolve, reject){
+    var name = "__calil_cb" + (++cbSeq) + "_" + Date.now();
+    var sc = document.createElement("script");
+    var done = false;
+    var timer = setTimeout(function(){ finish(); reject(new Error("timeout")); }, 20000);
+    function finish(){ done=true; clearTimeout(timer); try{ delete window[name]; }catch(e){ window[name]=undefined; } if(sc.parentNode) sc.parentNode.removeChild(sc); }
+    window[name] = function(data){ if(done) return; finish(); resolve(data); };
+    var q = Object.keys(params).map(function(k){ return encodeURIComponent(k)+"="+encodeURIComponent(params[k]); });
+    q.push("callback="+name);
+    sc.src = base + "?" + q.join("&");
+    sc.onerror = function(){ if(done) return; finish(); reject(new Error("network")); };
+    document.head.appendChild(sc);
+  });
+}
+function calilLibrary(pref, city){
+  var p = {appkey:S.appkey, pref:pref, format:"json"};
+  if(city) p.city = city;
+  return jsonp("https://api.calil.jp/library", p);
+}
+function quotaUsed(){
+  var now = Date.now();
+  S.quota = (S.quota||[]).filter(function(q){ return now - q.t < 60*60*1000; });
+  return S.quota.reduce(function(a,q){ return a+q.n; },0);
+}
+/* 1回の照会（セッション）を行う。continue=1 のあいだ2.5秒ごとに再取得し、
+   途中で届いた結果もその都度 onData に渡す（仕様：途中結果を表示してよい）。
+   再取得は書籍リクエストを消費しない（仕様）。 */
+async function calilSession(isbns, systemid, onData, isCancelled){
+  S.quota.push({t:Date.now(), n:isbns.length}); save();
+  var start = Date.now();
+  var r = await jsonp("https://api.calil.jp/check", {appkey:S.appkey, isbn:isbns.join(","), systemid:systemid, format:"json"});
+  onData(r);
+  var session = r && r.session, fails = 0;
+  while(r && String(r["continue"])==="1" && session && Date.now()-start < SESSION_MAX_MS){
+    if(isCancelled && isCancelled()) return;
+    await sleep(POLL_MS);                       // 仕様：2秒以上あける
+    try{
+      r = await jsonp("https://api.calil.jp/check", {appkey:S.appkey, session:session, format:"json"});
+      fails = 0; onData(r);
+    }catch(e){
+      if(++fails >= 3) return;                  // 再取得に3回続けて失敗したら、このセッションはあきらめる
+      r = {"continue":1};
+    }
+  }
+}
+function isOkEntry(e){ return !!e && (e.status==="OK" || e.status==="Cache"); }
+// 届いた結果を保存する（確定した分だけ。前回の確定済みの結果は「確認中」で上書きしない）
+function storeResult(systemid, r){
+  if(!r || !r.books) return 0;
+  var h = S.holdings[systemid] || (S.holdings[systemid] = {books:{}});
+  var now = Date.now(), n = 0;
+  Object.keys(r.books).forEach(function(isbn){
+    var e = r.books[isbn] && r.books[isbn][systemid];
+    if(!e) return;
+    var key = String(isbn).replace(/-/g,"");
+    if(e.status==="OK" || e.status==="Cache"){
+      h.books[key] = {status:e.status, libkey:e.libkey||{}, reserveurl:e.reserveurl||"", at:now}; n++;
+    } else if(!isOkEntry(h.books[key])){
+      h.books[key] = {status:e.status||"Running", libkey:{}, reserveurl:"", at:now};
+    }
+  });
+  save();
+  return n;
+}
+function holdingOf(isbn){
+  var h = S.holdings[S.systemid]; if(!h || !h.books) return null;
+  return h.books[isbn] || null;
+}
+function isbnState(isbn){        // "held" / "none" / "unknown"
+  var e = holdingOf(isbn);
+  if(!isOkEntry(e)) return "unknown";
+  var lk = e.libkey||{};
+  return Object.keys(lk).some(function(k){ return lk[k] && lk[k]!=="蔵書なし"; }) ? "held" : "none";
+}
+function heldIsbn(b){            // その本のISBNのうち、図書館にあるもの
+  for(var i=0;i<b.isbns.length;i++){ if(isbnState(b.isbns[i])==="held") return b.isbns[i]; }
+  return null;
+}
+function bookState(b){
+  if(heldIsbn(b)) return "held";
+  return b.isbns.some(function(i){ return isbnState(i)==="unknown"; }) ? "unknown" : "none";
+}
+// 前回の結果をまだ使えるか：「蔵書あり」は貸出状況が変わるので12時間、「蔵書なし」は30日
+function entryFresh(isbn){
+  var e = holdingOf(isbn);
+  if(!isOkEntry(e)) return false;
+  var h = S.holdings[S.systemid] || {};
+  var at = e.at || h.checkedAt || 0;
+  return Date.now() - at < (isbnState(isbn)==="held" ? HELD_CACHE_MS : NONE_CACHE_MS);
+}
+// 照会する順番：いまのレベルに近い本から
+function priorityIsbns(){
+  var lv = S.level==null ? 1.0 : S.level;
+  var list = allBooks().slice().sort(function(a,b){ return Math.abs(a.yl-lv)-Math.abs(b.yl-lv) || a.words-b.words; });
+  var out = [];
+  list.forEach(function(b){ b.isbns.forEach(function(i){ if(out.indexOf(i)<0) out.push(i); }); });
+  return out;
+}
+function allIsbns(){ return priorityIsbns(); }
+function quotaWait(){
+  var oldest = S.quota.length ? S.quota[0].t : Date.now();
+  return Math.max(1, Math.ceil((oldest + 60*60*1000 - Date.now())/60000));
+}
+
+/* 背景での蔵書確認。画面を止めずに進め、見つかった本から表示する。 */
+var bg = null;    // {sid, start, total, isbns, cancelled}
+function bgProgress(){
+  if(!bg) return null;
+  var done = bg.isbns.filter(function(i){ var h=S.holdings[bg.sid]; var e=h&&h.books&&h.books[i]; return isOkEntry(e) && e.at>=bg.start; }).length;
+  return {done:done, total:bg.isbns.length};
+}
+async function refreshHoldings(force){
+  if(!S.appkey || !S.systemid) return;
+  if(bg){
+    if(bg.sid===S.systemid) return;             // 同じ図書館の確認がすでに進行中
+    bg.cancelled = true;                        // 図書館を変えたら前の確認はやめる
+  }
+  var order = priorityIsbns();
+  var need = force ? order : order.filter(function(i){ return !entryFresh(i); });
+  if(!need.length) return;
+  var left = QUOTA_PER_HOUR - quotaUsed();
+  if(left <= 0){ toast("カーリルへの問い合わせが1時間の上限に近づいています。"+quotaWait()+"分ほどあけてください"); return; }
+  if(need.length > left){
+    need = need.slice(0, left);
+    toast("1時間の上限のため、今回はレベルに近い"+left+"冊だけ確認します");
+  }
+  var run = bg = {sid:S.systemid, start:Date.now(), isbns:need, cancelled:false};
+  if(!S.holdings[run.sid]) S.holdings[run.sid] = {books:{}};
+  liveUpdate();
+  var rest = need.slice(), failed = false, first = true;
+  while(rest.length && !run.cancelled){
+    // 次に送る分は、その時点のレベルに近い順に選び直す（確認中にレベル判定が終わった場合もそれに合わせる）
+    var order2 = priorityIsbns();
+    rest.sort(function(a,b){ return order2.indexOf(a)-order2.indexOf(b); });
+    var batch = rest.splice(0, first ? FIRST_BATCH : 100);   // 1回の検索は最大100冊
+    first = false;
+    try{
+      await calilSession(batch, run.sid, function(r){ storeResult(run.sid, r); if(!run.cancelled) liveUpdate(); },
+        function(){ return run.cancelled; });
+    }catch(e){
+      failed = true;
+      toast(e.message==="timeout" ? "図書館の応答がありませんでした" : "図書館に問い合わせできませんでした（キーと通信を確認）");
+      break;
+    }
+  }
+  if(run.cancelled) return;
+  var h = S.holdings[run.sid];
+  h.checkedAt = Date.now();
+  h.pending = need.filter(function(i){ return !isOkEntry(h.books[i]); });
+  save();
+  bg = null;
+  if(!failed && h.pending.length) toast(h.pending.length+"冊は時間内に確認できませんでした。次に開いたときに続きを確認します");
+  liveUpdate(true);
+}
+/* 「図書館で見つけた本を追加」用の照会（その場で結果を待つ） */
+async function checkIsbns(isbns){
+  if(!S.appkey || !S.systemid) return false;
+  if(isbns.length > QUOTA_PER_HOUR - quotaUsed()){
+    toast("カーリルへの問い合わせが1時間の上限に近づいています。"+quotaWait()+"分ほどあけてください");
+    return false;
+  }
+  var sid = S.systemid;
+  try{
+    for(var i=0;i<isbns.length;i+=100){
+      await calilSession(isbns.slice(i,i+100), sid, function(r){ storeResult(sid, r); });
+    }
+    return true;
+  }catch(e){
+    toast(e.message==="timeout" ? "図書館の応答がありませんでした" : "図書館に問い合わせできませんでした（キーと通信を確認）");
+    return false;
+  }
+}
+
+/* ---------- 表示部品 ---------- */
+function coverHtml(b, size){
+  var cls = "cover" + (size? " "+size : "");
+  var fallback = '<span>'+esc(b.title)+'</span>';
+  if(!S.covers) return '<div class="'+cls+'">'+fallback+'</div>';
+  var isbn = heldIsbn(b) || b.isbn;
+  // 表紙画像：Open Library Covers API（見つからなければ書名で代用）
+  return '<div class="'+cls+'" data-fb="'+esc(b.title)+'"><img loading="lazy" referrerpolicy="no-referrer" alt="" src="https://covers.openlibrary.org/b/isbn/'+esc(isbn)+'-M.jpg?default=false" onerror="coverFail(this)"></div>';
+}
+window.coverFail = function(img){
+  var d = img.parentNode; var s = document.createElement("span"); s.textContent = d.getAttribute("data-fb")||""; d.innerHTML=""; d.appendChild(s);
+};
+function libLines(b){
+  var isbn = heldIsbn(b) || b.isbn;
+  var e = holdingOf(isbn);
+  if(!e || (e.status!=="OK" && e.status!=="Cache")) return '<div class="lib muted">蔵書は未確認です</div>';
+  var lk = e.libkey||{}, names = Object.keys(lk);
+  var parts = names.map(function(k){
+    var info = S.libs[k] || {};
+    var link = "https://calil.jp/library/search?s="+encodeURIComponent(S.systemid)+"&k="+encodeURIComponent(k);
+    return '<a href="'+esc(link)+'" target="_blank" rel="noopener">'+esc(info.short||k)+'</a>：'+esc(lk[k]);
+  });
+  var html = '<div class="lib">'+esc(S.systemname||"図書館")+'　'+(parts.length?parts.join("、"):"蔵書なし")+'</div>';
+  if(isbn!==b.isbn) html += '<div class="lib muted">図書館にあるのは別の版（ISBN '+esc(isbn)+'）です</div>';
+  html += '<div class="lib"><a href="https://calil.jp/book/'+esc(isbn10(isbn))+'" target="_blank" rel="noopener">カーリルで見る</a>';
+  var ru = safeUrl(e.reserveurl);
+  if(ru) html += '　<a href="'+esc(ru)+'" target="_blank" rel="noopener">図書館で予約する</a>';
+  html += '</div>';
+  return html;
+}
+function bookInfo(b){
+  return '<div class="title">'+esc(b.title)+'</div>'+
+    '<div class="tags"><span class="tag">YL '+yl(b)+'</span>'+(b.words?'<span class="tag">'+fmt(b.words)+'語</span>':'')+'</div>'+
+    '<div class="muted">'+esc(b.series)+'</div>';
+}
+function counts(){
+  var c = {all:0, held:0, none:0, unknown:0};
+  allBooks().forEach(function(b){ c.all++; c[bookState(b)]++; });
+  return c;
+}
+
+/* ---------- 画面 ---------- */
+var tab = "pick";
+function render(){
+  var app = document.getElementById("app");
+  var hdr = document.getElementById("hdr");
+  hdr.textContent = (S.level!=null ? "いまのレベル YL "+S.level.toFixed(2)+"　" : "") + "累計 "+fmt(totalWords())+" 語";
+  document.querySelectorAll("#nav button").forEach(function(b){ b.classList.toggle("on", b.dataset.tab===tab); });
+  if(!S.appkey || !S.systemid || S.level==null){
+    if(tab!=="settings") { app.innerHTML = setupView(); bindSetup(); return; }
+  }
+  if(tab==="pick") app.innerHTML = pickView();
+  else if(tab==="want") app.innerHTML = wantView();
+  else if(tab==="log") app.innerHTML = logView();
+  else app.innerHTML = settingsView();
+  bind();
+}
+
+function setupView(){
+  var h = '<div class="card"><h2>はじめに</h2><p class="muted">3つ設定すると使えるようになります。データはこのスマホの中にだけ保存します。</p>';
+  h += '<p>'+(S.appkey?"✅":"①")+' カーリルのアプリケーションキー<br>'+(S.systemid?"✅":"②")+' 使う図書館<br>'+(S.level!=null?"✅":"③")+' はじめのレベル</p></div>';
+  if(!S.appkey){
+    h += '<div class="card"><h2>① アプリケーションキー</h2><p class="muted">カーリルで申請したキーを貼り付けてください。</p>'+
+      '<input id="appkey" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="アプリケーションキー">'+
+      '<p><button class="btn" id="saveKey" style="width:100%">保存する</button></p></div>';
+    return h;
+  }
+  if(!S.systemid){ return h + libraryPicker(); }
+  return h + placementView();
+}
+function libraryPicker(){
+  var opts = PREFS.map(function(p){ return '<option'+(p===S.pref?" selected":"")+'>'+p+'</option>'; }).join("");
+  return '<div class="card"><h2>② 使う図書館</h2>'+
+    '<label>都道府県</label><select id="pref">'+opts+'</select>'+
+    '<label>市区町村</label><input id="city" value="'+esc(S.city)+'" placeholder="例：柏市">'+
+    '<p><button class="btn" id="findLib" style="width:100%">図書館をさがす</button></p>'+
+    '<div id="sysList"></div></div>';
+}
+/* レベル判定：英文を1つずつ出し、読んだ感じを3つから選んでもらう。
+   「楽に読めた」なら次の（少しむずかしい）英文へ進み、それ以外ならそこで目安を決める。 */
+var pl = {i:0, result:null};
+var PL_CHOICES = [
+  {r:"easy", label:"楽に読めた", note:"止まらずに、内容もわかった"},
+  {r:"ok",   label:"少し考えれば読めた", note:"ところどころ止まった"},
+  {r:"hard", label:"むずかしかった", note:"内容がよくわからなかった"}
+];
+function placementLevel(i, r){
+  if(r==="easy") return i===PLACEMENT.length-1 ? PLACEMENT[i].lv + 0.2 : null;   // null＝次の英文へ
+  if(r==="ok") return PLACEMENT[i].lv;
+  return i===0 ? 0.7 : PLACEMENT[i-1].lv;
+}
+function placementView(){
+  var h = '<div class="card"><h2>③ はじめのレベル</h2>';
+  if(pl.result!=null){
+    h += '<p>はじめのレベルは <b>YL '+clampLv(pl.result).toFixed(1)+'</b> にします。</p>'+
+      '<p class="muted">目安を決めるだけなので、本を読み終えるたびに自動で調整されます。</p>'+
+      '<button class="btn" id="plStart" style="width:100%">このレベルではじめる</button>'+
+      '<p><button class="btn ghost small" id="plRedo">最初からやりなおす</button></p></div>';
+    return h;
+  }
+  var p = PLACEMENT[pl.i];
+  h += '<p class="muted">英文 '+(pl.i+1)+' / '+PLACEMENT.length+'　辞書を使わずに読んで、いちばん近いものを選んでください。</p>'+
+    '<div class="passage">'+esc(p.text)+'</div>';
+  PL_CHOICES.forEach(function(c){
+    h += '<button class="btn ghost pl" data-r="'+c.r+'" style="display:block;width:100%;margin-top:10px;text-align:left">'+
+      esc(c.label)+'<br><span class="muted" style="font-size:13px">'+esc(c.note)+'</span></button>';
+  });
+  if(pl.i>0) h += '<p><button class="btn sub small" id="plBack">ひとつ前の英文にもどる</button></p>';
+  h += '</div>';
+  return h;
+}
+function bindSetup(){
+  var k = document.getElementById("saveKey");
+  if(k) k.onclick = function(){
+    var v = document.getElementById("appkey").value.trim();
+    if(!v){ toast("キーを入力してください"); return; }
+    S.appkey = v; save(); render();
+  };
+  bindLibraryPicker();
+  document.querySelectorAll(".pl").forEach(function(btn){
+    btn.onclick = function(){
+      var lv = placementLevel(pl.i, btn.dataset.r);
+      if(lv==null) pl.i++; else pl.result = lv;
+      render(); window.scrollTo(0,0);
+    };
+  });
+  var bk = document.getElementById("plBack"); if(bk) bk.onclick = function(){ pl.i = Math.max(0, pl.i-1); render(); };
+  var rd = document.getElementById("plRedo"); if(rd) rd.onclick = function(){ pl = {i:0, result:null}; render(); };
+  var st = document.getElementById("plStart");
+  if(st) st.onclick = function(){
+    S.level = clampLv(pl.result); pl = {i:0, result:null};
+    save(); tab="pick"; render(); refreshHoldings(false);
+  };
+}
+function bindLibraryPicker(){
+  var f = document.getElementById("findLib");
+  if(!f) return;
+  f.onclick = async function(){
+    var pref = document.getElementById("pref").value, city = document.getElementById("city").value.trim();
+    var box = document.getElementById("sysList");
+    box.innerHTML = '<p class="muted">さがしています…</p>';
+    try{
+      var libs = await calilLibrary(pref, city);
+      if(!Array.isArray(libs) || !libs.length){ box.innerHTML = '<p class="warn">見つかりませんでした。市区町村名を確かめてください。</p>'; return; }
+      var sys = {};
+      libs.forEach(function(l){
+        if(!sys[l.systemid]) sys[l.systemid] = {name:l.systemname, libs:[]};
+        sys[l.systemid].libs.push(l);
+      });
+      box.innerHTML = '<p class="muted">使う図書館を選んでください（同じ市の館はまとめて照会されます）。</p>' +
+        Object.keys(sys).map(function(id){
+          return '<button class="sys" data-id="'+esc(id)+'"><b>'+esc(sys[id].name)+'</b><br><span class="muted">'+sys[id].libs.length+'館：'+esc(sys[id].libs.slice(0,4).map(function(l){return l.short||l.formal;}).join("、"))+(sys[id].libs.length>4?"ほか":"")+'</span></button>';
+        }).join("");
+      box.querySelectorAll(".sys").forEach(function(btn){
+        btn.onclick = function(){
+          var id = btn.dataset.id;
+          S.pref = pref; S.city = city; S.systemid = id; S.systemname = sys[id].name; S.libs = {};
+          sys[id].libs.forEach(function(l){ S.libs[l.libkey] = {short:l.short||l.formal, formal:l.formal, libid:l.libid}; });
+          save(); toast(S.systemname+"に設定しました"); render(); refreshHoldings(false);
+        };
+      });
+    }catch(e){
+      box.innerHTML = '<p class="warn">図書館の一覧を取得できませんでした。キーと通信を確かめてください。</p>';
+    }
+  };
+}
+
+function candidates(){
+  return allBooks().filter(function(b){ return heldIsbn(b) && !S.books[b.isbn]; })
+    .sort(function(a,b){ return Math.abs(a.yl-S.level)-Math.abs(b.yl-S.level) || a.words-b.words; });
+}
+function addBookCard(){
+  var opts = '';
+  for(var v=0; v<=60; v++){ var x=(v/10).toFixed(1); opts += '<option value="'+x+'"'+(S.level!=null && Math.abs(v/10-S.level)<0.05?" selected":"")+'>YL '+x+'</option>'; }
+  return '<div class="card" id="addCard"><h2>図書館で見つけた本を追加</h2>'+
+    '<p class="muted">本の裏表紙や図書館の蔵書検索にあるISBN（978から始まる13桁、または10桁）を入れてください。'+esc(S.systemname||"選んだ図書館")+'にあるか確かめてから、候補に加えます。</p>'+
+    '<label>ISBN（複数まとめて貼り付けても大丈夫です）</label><textarea id="addIsbn" rows="2" placeholder="例：978-0-19-478916-5"></textarea>'+
+    '<label>書名（1冊だけのとき・空欄でも可）</label><input id="addTitle" autocomplete="off">'+
+    '<label>YL（読みやすさレベル）</label><select id="addYl">'+opts+'</select>'+
+    '<p class="muted">YLは本の帯や多読の本のリストに載っていることが多いです。分からなければ、近そうな値を選んでください。</p>'+
+    '<label>語数（分かれば）</label><input id="addWords" inputmode="numeric" placeholder="例：5320">'+
+    '<p><button class="btn" id="addBtn" style="width:100%">図書館にあるか確かめて追加</button></p><div id="addMsg"></div></div>';
+}
+var shownIsbn = null;   // 「えらぶ」画面にいま出している本
+function statusHtml(){
+  var c = counts(), pr = bgProgress();
+  var h = '<div class="muted">'+esc(S.systemname)+'で調べる候補 '+fmt(c.all)+'冊</div>'+
+    '<div class="stat" style="margin-top:8px"><div><b>'+c.held+'</b><span>蔵書あり</span></div><div><b>'+c.none+'</b><span>蔵書なし</span></div><div><b>'+c.unknown+'</b><span>'+(pr?'確認中':'確認できず')+'</span></div></div>';
+  if(pr){
+    h += '<p>図書館に確認中… '+pr.done+' / '+pr.total+' 冊</p>'+
+      '<div class="bar"><i style="width:'+Math.round(pr.done*100/Math.max(1,pr.total))+'%"></i></div>'+
+      '<p class="muted">いまのレベルに近い本から順に確認し、見つかった本から表示します。図書館によっては時間がかかります。途中でアプリを閉じても、確認できた分は保存され、次に開いたときに続きから確認します。</p>';
+  } else if(c.unknown){
+    h += '<p class="warn">確認できなかった本があります。少しあけて「確認しなおす」を押してください。</p>';
+  }
+  var list = candidates(), cur = shownIsbn && findBook(shownIsbn);
+  if(cur && list.length && list[0].isbn!==shownIsbn && Math.abs(list[0].yl-S.level) < Math.abs(cur.yl-S.level))
+    h += '<p><button class="btn small" id="showBetter">もっとレベルに近い本が見つかりました。表示する</button></p>';
+  return h;
+}
+function pickView(){
+  var h = S.holdings[S.systemid];
+  shownIsbn = null;
+  if(!bg && (!h || !h.books || !Object.keys(h.books).length))
+    return '<div class="card"><p>まだ蔵書を確認していません。</p><button class="btn" id="recheck" style="width:100%">'+esc(S.systemname)+'の蔵書を確認する</button></div>';
+  var list = candidates();
+  var near = list.filter(function(b){ return Math.abs(b.yl-S.level) <= RANGE; });
+  if(keepIsbn){ var kept = list.filter(function(b){ return b.isbn===keepIsbn; })[0]; if(kept) shownIsbn = kept.isbn; }
+  var html = '<div class="card" id="status">'+statusHtml()+'</div>';
+  if(!list.length){
+    if(bg){
+      html += '<div class="card"><p class="muted">'+esc(S.systemname)+'にある本が見つかりしだい、ここに表示します。</p></div>';
+    } else {
+      var c = counts();
+      html += '<div class="card"><p>'+(c.held ? 'この図書館にある候補の本は、すべて選び終わっています。' : 'この図書館には、いまの候補の本がありませんでした。')+'</p>'+
+        '<p class="muted">図書館で見つけた洋書をISBNで追加すると、その本も候補になります。「いまはよまない」にした本は、せってい画面で戻せます。</p></div>';
+      html += addBookCard();
+    }
+  } else {
+    var b = shownIsbn ? findBook(shownIsbn) : list[0];
+    shownIsbn = b.isbn;
+    var note = near.length || bg ? "" : '<p class="warn">いまのレベルに近い本がこの図書館にないため、いちばん近い本を出しています。</p>';
+    html += '<div class="card">'+note+coverHtml(b,"big")+bookInfo(b)+libLines(b)+
+      '<div class="row" style="margin-top:14px"><button class="btn" data-act="want" data-isbn="'+b.isbn+'">よみたい</button>'+
+      '<button class="btn ghost" data-act="skip" data-isbn="'+b.isbn+'">いまはよまない</button></div></div>';
+    html += '<p class="muted">レベル YL '+S.level.toFixed(2)+'±'+RANGE+' で、この図書館にある本：'+near.length+'冊'+(bg?'（確認中）':'')+'</p>';
+  }
+  if(!bg) html += '<p><button class="btn sub small" id="recheck">蔵書と貸出状況を確認しなおす</button></p>';
+  if(h && h.checkedAt) html += '<p class="muted">前回の確認：'+new Date(h.checkedAt).toLocaleString("ja-JP")+'</p>';
+  return html;
+}
+/* 確認の途中経過を画面に反映する。表示中の本は勝手に差し替えない */
+var keepIsbn = null;
+function liveUpdate(finished){
+  if(tab!=="pick" || !S.appkey || !S.systemid || S.level==null) return;
+  var still = shownIsbn && candidates().some(function(b){ return b.isbn===shownIsbn; });
+  if(!document.getElementById("status") || !still){ render(); return; }
+  if(finished){ keepIsbn = shownIsbn; render(); keepIsbn = null; return; }
+  document.getElementById("status").innerHTML = statusHtml();
+  bindStatus();
+}
+function bindStatus(){
+  var sb = document.getElementById("showBetter"); if(sb) sb.onclick = function(){ keepIsbn = null; render(); window.scrollTo(0,0); };
+}
+function wantView(){
+  var items = allBooks().filter(function(b){ var s=S.books[b.isbn]; return s && s.state==="want"; });
+  if(!items.length) return '<div class="card"><p>「よみたい」にした本はまだありません。</p></div>';
+  return items.map(function(b){
+    return '<div class="card"><div class="book">'+coverHtml(b)+'<div style="flex:1">'+bookInfo(b)+'</div></div>'+libLines(b)+
+      '<div class="row" style="margin-top:12px"><button class="btn" data-act="done" data-isbn="'+b.isbn+'">よみおわった</button>'+
+      '<button class="btn ghost small" data-act="unwant" data-isbn="'+b.isbn+'">やめる</button></div></div>';
+  }).join("");
+}
+function logView(){
+  var tw = totalWords();
+  var next = MILESTONES.filter(function(m){return m>tw;})[0];
+  var prev = MILESTONES.filter(function(m){return m<=tw;}).pop()||0;
+  var pct = next ? Math.round((tw-prev)/(next-prev)*100) : 100;
+  var h = '<div class="stat"><div><b>'+fmt(tw)+'</b><span>累計語数</span></div><div><b>'+S.log.length+'</b><span>読んだ冊数</span></div><div><b>'+(S.level!=null?S.level.toFixed(2):"-")+'</b><span>いまのYL</span></div></div>';
+  h += '<div class="card" style="margin-top:14px"><h2>次の目標</h2>'+(next?'<div>'+fmt(next)+'語まで あと'+fmt(next-tw)+'語</div><div class="bar"><i style="width:'+pct+'%"></i></div>':'<div>すべての目標に届きました</div>')+
+    '<div class="badges" style="margin-top:8px">'+MILESTONES.map(function(m){return '<span class="badge'+(tw>=m?" on":"")+'">'+(m>=10000?fmt(m/10000)+"万":fmt(m))+'語</span>';}).join("")+'</div></div>';
+  var lab = {easy:"かんたん",ok:"ちょうど",hard:"むずかしい"};
+  h += '<div class="card"><h2>読んだ本</h2>';
+  if(!S.log.length) h += '<p class="muted">まだありません。</p>';
+  else h += '<ul class="plain">'+S.log.slice().reverse().map(function(r){
+      return '<li><b>'+esc(r.title)+'</b><br><span class="muted">'+esc(r.date)+'　'+fmt(r.words)+'語　'+esc(lab[r.rating]||"")+'</span></li>';
+    }).join("")+'</ul>';
+  return h + '</div>';
+}
+function settingsView(){
+  var skipped = Object.keys(S.books).filter(function(i){ return S.books[i].state==="skip"; }).length;
+  var cust = customBooks();
+  var h = '<div class="card"><h2>図書館</h2><p>'+(S.systemname?esc(S.systemname):"未設定")+'</p>';
+  h += libraryPicker().replace('<div class="card"><h2>② 使う図書館</h2>','').replace(/<\/div>$/,'');
+  h += '</div>';
+  if(S.appkey && S.systemid) h += addBookCard();
+  if(cust.length){
+    h += '<div class="card"><h2>自分で追加した本（'+cust.length+'冊）</h2><ul class="plain">'+cust.map(function(b){
+      return '<li><b>'+esc(b.title)+'</b><br><span class="muted">ISBN '+esc(b.isbn)+'　YL '+yl(b)+'</span> <button class="btn ghost small" data-act="delcustom" data-isbn="'+esc(b.isbn)+'">消す</button></li>';
+    }).join("")+'</ul></div>';
+  }
+  h += '<div class="card"><h2>レベル</h2><p class="muted">いまのレベル：YL '+(S.level!=null?S.level.toFixed(2):"-")+'</p>'+
+    '<label>レベルを直接決める（0.5〜6.0）</label><div class="row"><input id="lvIn" inputmode="decimal" value="'+(S.level!=null?S.level.toFixed(1):"")+'"><button class="btn small" id="lvSet">決める</button></div>'+
+    '<p><button class="btn sub small" id="redoLevel">レベル判定をやりなおす</button></p></div>';
+  h += '<div class="card"><h2>カーリルのアプリケーションキー</h2><p class="muted">このスマホの中にだけ保存しています。</p>'+
+    '<input id="appkey2" autocomplete="off" autocapitalize="off" spellcheck="false" value="'+esc(S.appkey)+'">'+
+    '<p><button class="btn small" id="saveKey2">キーを保存</button></p></div>';
+  h += '<div class="card"><h2>表示</h2><label class="check"><input type="checkbox" id="covers"'+(S.covers?" checked":"")+'> 表紙画像を表示する（Open Libraryから読み込み）</label>'+
+    '<p><button class="btn sub small" id="unskip"'+(skipped?"":" disabled")+'>「いまはよまない」にした本を戻す（'+skipped+'冊）</button></p></div>';
+  h += '<div class="card"><h2>記録のバックアップ</h2><p class="muted">機種変更のときなどに使います。</p>'+
+    '<div class="row"><button class="btn sub small" id="exp">書き出す</button><button class="btn sub small" id="imp">読み込む</button></div>'+
+    '<input type="file" id="impFile" accept="application/json,.json" style="display:none"></div>';
+  h += '<div class="card"><h2>出典</h2><p class="muted">蔵書・貸出状況：<a href="https://calil.jp/" target="_blank" rel="noopener">カーリル</a>（図書館API）<br>'+
+    '候補の本・YL・語数：'+Object.keys(SOURCES).map(function(k){return '<a href="'+SOURCES[k].url+'" target="_blank" rel="noopener">'+esc(SOURCES[k].name)+'</a>';}).join("、")+
+    '（YLはSSS英語多読研究会・日本多読学会の指標）<br>表紙画像：<a href="https://openlibrary.org/" target="_blank" rel="noopener">Open Library</a></p></div>';
+  h += '<p><button class="btn ghost small" id="reset">すべての記録と設定を消す</button></p>';
+  return h;
+}
+
+function bindAddBook(){
+  var btn = document.getElementById("addBtn"); if(!btn) return;
+  btn.onclick = async function(){
+    var msg = document.getElementById("addMsg");
+    var isbns = extractIsbns(document.getElementById("addIsbn").value);
+    if(!isbns.length){ msg.innerHTML = '<p class="warn">ISBNが読み取れませんでした。数字を確かめてください。</p>'; return; }
+    var title = document.getElementById("addTitle").value.trim();
+    var ylv = parseFloat(document.getElementById("addYl").value);
+    var words = parseInt(String(document.getElementById("addWords").value).replace(/[^\d]/g,""),10) || 0;
+    var known = [], fresh = [];
+    isbns.forEach(function(i){
+      var b = BOOKS.filter(function(x){ return x.isbns.indexOf(i)>=0; })[0];
+      if(b) known.push(b.title); else fresh.push(i);
+    });
+    if(!fresh.length){ msg.innerHTML = '<p class="muted">すでに候補に入っている本です：'+esc(known.join("、"))+'</p>'; return; }
+    var ok = await checkIsbns(fresh);
+    if(!ok){ return; }
+    var added = [], none = [], unknown = [];
+    fresh.forEach(function(i){
+      var st = isbnState(i);
+      if(st==="held"){
+        S.custom[i] = {title: fresh.length===1 ? title : "", ylMin:ylv, ylMax:ylv, words: fresh.length===1 ? words : 0, addedAt:Date.now()};
+        added.push(i);
+      } else if(st==="none") none.push(i); else unknown.push(i);
+    });
+    save(); render();
+    var out = [];
+    if(added.length) out.push(added.length+'冊を候補に追加しました。');
+    if(none.length) out.push(esc(S.systemname)+'に蔵書がなかったため追加しませんでした：'+none.join("、"));
+    if(unknown.length) out.push('確認できなかったため追加しませんでした：'+unknown.join("、"));
+    if(known.length) out.push('すでに候補に入っている本：'+esc(known.join("、")));
+    var m2 = document.getElementById("addMsg"); if(m2) m2.innerHTML = '<p>'+out.join('<br>')+'</p>';
+    toast(added.length ? "追加しました" : "追加できる本はありませんでした");
+  };
+}
+function bind(){
+  document.querySelectorAll("[data-act]").forEach(function(el){
+    el.onclick = function(){ act(el.dataset.act, el.dataset.isbn); };
+  });
+  var rc = document.getElementById("recheck"); if(rc) rc.onclick = function(){ refreshHoldings(true); };
+  bindStatus();
+  bindLibraryPicker();
+  bindAddBook();
+  var k2 = document.getElementById("saveKey2"); if(k2) k2.onclick = function(){
+    var v = document.getElementById("appkey2").value.trim(); if(!v){ toast("キーを入力してください"); return; }
+    S.appkey = v; save(); toast("保存しました");
+  };
+  var cv = document.getElementById("covers"); if(cv) cv.onchange = function(){ S.covers = cv.checked; save(); };
+  var rl = document.getElementById("redoLevel"); if(rl) rl.onclick = function(){ S.level = null; pl = {i:0, result:null}; save(); tab="pick"; render(); };
+  var ls = document.getElementById("lvSet"); if(ls) ls.onclick = function(){
+    var v = parseFloat(String(document.getElementById("lvIn").value).replace(/[０-９．]/g,function(c){return c==="．"?".":String.fromCharCode(c.charCodeAt(0)-0xFEE0);}));
+    if(isNaN(v)){ toast("数字で入力してください"); return; }
+    S.level = clampLv(v); save(); toast("YL "+S.level.toFixed(2)+"にしました"); render();
+  };
+  var us = document.getElementById("unskip"); if(us) us.onclick = function(){
+    Object.keys(S.books).forEach(function(i){ if(S.books[i].state==="skip") delete S.books[i]; }); save(); toast("戻しました"); render();
+  };
+  var ex = document.getElementById("exp"); if(ex) ex.onclick = function(){
+    var data = JSON.parse(JSON.stringify(S)); delete data.appkey;   // キーは書き出さない
+    var blob = new Blob([JSON.stringify(data,null,1)], {type:"application/json"});
+    var a = document.createElement("a"); a.href = URL.createObjectURL(blob);
+    a.download = "yomuyomu-"+new Date().toISOString().slice(0,10)+".json"; document.body.appendChild(a); a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  };
+  var im = document.getElementById("imp"), f = document.getElementById("impFile");
+  if(im) im.onclick = function(){ f.click(); };
+  if(f) f.onchange = function(){
+    var file = f.files[0]; if(!file) return;
+    var r = new FileReader();
+    r.onload = function(){
+      try{
+        var d = JSON.parse(r.result); if(!d || !Array.isArray(d.log)) throw 0;
+        var key = S.appkey; var base = defaults();
+        Object.keys(base).forEach(function(k){ if(k in d) base[k]=d[k]; });
+        if(base.dataVer!==DATA_VER){ base.holdings = {}; base.dataVer = DATA_VER; }
+        base.appkey = key; S = base; save(); toast("読み込みました"); render();
+      }catch(e){ toast("読み込めませんでした"); }
+    };
+    r.readAsText(file);
+  };
+  var rs = document.getElementById("reset"); if(rs) rs.onclick = function(){
+    if(confirm("記録・設定・キーをすべて消します。よろしいですか？")){ localStorage.removeItem(KEY); S = defaults(); tab="pick"; render(); }
+  };
+}
+
+function act(a, isbn){
+  if(a==="delcustom"){ delete S.custom[isbn]; delete S.books[isbn]; save(); toast("消しました"); render(); return; }
+  var b = findBook(isbn); if(!b) return;
+  if(a==="want"){ S.books[isbn] = {state:"want", at:Date.now()}; save(); toast("「よみたい」に入れました"); render(); }
+  else if(a==="skip"){ S.books[isbn] = {state:"skip", at:Date.now()}; save(); render(); }
+  else if(a==="unwant"){ delete S.books[isbn]; save(); render(); }
+  else if(a==="done"){ askRating(b); }
+}
+function askRating(b){
+  var ov = document.createElement("div"); ov.className="overlay";
+  ov.innerHTML = '<div class="sheet"><h2>'+esc(b.title)+'</h2><p class="muted">読んでみてどうでしたか？次に出す本のレベルを調整します。</p>'+
+    '<button class="btn" data-r="easy">かんたん</button><button class="btn" data-r="ok">ちょうど</button><button class="btn" data-r="hard">むずかしい</button>'+
+    '<button class="btn ghost" data-r="">キャンセル</button></div>';
+  document.body.appendChild(ov);
+  ov.addEventListener("click", function(e){
+    var t = e.target.closest("[data-r]"); if(!t && e.target!==ov) return;
+    var r = t ? t.dataset.r : "";
+    ov.remove();
+    if(!r) return;
+    var before = totalWords(), oldLv = S.level;
+    S.level = clampLv(S.level + STEP[r]);
+    S.books[b.isbn] = {state:"read", at:Date.now(), rating:r};
+    S.log.push({isbn:b.isbn, title:b.title, words:b.words, rating:r, date:new Date().toLocaleDateString("ja-JP"), lvBefore:oldLv, lvAfter:S.level});
+    save();
+    var after = totalWords();
+    var hit = MILESTONES.filter(function(m){ return before<m && after>=m; }).pop();
+    toast(hit ? "🎉 累計"+fmt(hit)+"語に届きました" : "+"+fmt(b.words)+"語　YL "+S.level.toFixed(2));
+    render();
+  });
+}
+
+document.querySelectorAll("#nav button").forEach(function(b){
+  b.onclick = function(){ tab = b.dataset.tab; render(); window.scrollTo(0,0); };
+});
+render();
+if(S.appkey && S.systemid && S.level!=null) refreshHoldings(false);
+</script>
+</body>
+</html>
