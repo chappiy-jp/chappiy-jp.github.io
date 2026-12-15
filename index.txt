@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f6f4ef">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="よむよむ">
+<meta name="referrer" content="no-referrer">
+<title>よむよむ 洋書多読</title>
+<style>
+:root{
+  --bg:#f6f4ef; --card:#fff; --ink:#222; --sub:#6b6b6b; --line:#e4e0d8;
+  --accent:#2f6f5e; --accent2:#e9f2ef; --warn:#b5532f; --radius:14px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN",sans-serif;
+  -webkit-text-size-adjust:100%;line-height:1.6}
+header{position:sticky;top:0;z-index:5;background:var(--bg);
+  padding:calc(env(safe-area-inset-top) + 10px) 16px 8px;border-bottom:1px solid var(--line)}
+header h1{font-size:18px;margin:0}
+header .meta{font-size:13px;color:var(--sub)}
+main{padding:14px 16px calc(90px + env(safe-area-inset-bottom));max-width:560px;margin:0 auto}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;background:var(--card);
+  border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;border:0;background:none;padding:10px 0 8px;font-size:12px;color:var(--sub)}
+nav button .ic{display:block;font-size:20px;line-height:1.2}
+nav button.on{color:var(--accent);font-weight:700}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-bottom:14px}
+.btn{display:inline-block;border:0;border-radius:12px;padding:12px 16px;font-size:16px;font-weight:600;
+  background:var(--accent);color:#fff;text-decoration:none;text-align:center;cursor:pointer}
+.btn.sub{background:var(--accent2);color:var(--accent)}
+.btn.ghost{background:none;border:1px solid var(--line);color:var(--ink)}
+.btn.small{padding:8px 12px;font-size:14px}
+.btn:disabled{opacity:.5}
+.row{display:flex;gap:10px}
+.row>.btn{flex:1}
+label{display:block;font-size:14px;color:var(--sub);margin:12px 0 4px}
+input,select{width:100%;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+.muted{color:var(--sub);font-size:13px}
+.warn{color:var(--warn);font-size:14px}
+h2{font-size:17px;margin:0 0 8px}
+h3{font-size:15px;margin:16px 0 6px}
+.book{display:flex;gap:14px;align-items:flex-start}
+.cover{flex:0 0 auto;width:96px;height:136px;border-radius:6px;overflow:hidden;background:var(--accent2);
+  display:flex;align-items:center;justify-content:center;text-align:center;font-size:12px;color:var(--accent);
+  padding:6px;border:1px solid var(--line)}
+.cover img{width:100%;height:100%;object-fit:cover;display:block}
+.cover.big{width:150px;height:212px;margin:0 auto 12px;font-size:15px}
+.cover.small{width:56px;height:80px;font-size:10px}
+.title{font-weight:700;font-size:17px;line-height:1.35}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.tag{font-size:12px;background:var(--accent2);color:var(--accent);border-radius:999px;padding:2px 8px}
+.lib{font-size:13px;margin-top:6px}
+.lib a{color:var(--accent)}
+.stat{display:flex;gap:10px;text-align:center}
+.stat div{flex:1;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:12px 4px}
+.stat b{display:block;font-size:22px}
+.stat span{font-size:12px;color:var(--sub)}
+.bar{height:10px;background:var(--line);border-radius:5px;overflow:hidden;margin:6px 0}
+.bar i{display:block;height:100%;background:var(--accent)}
+.passage{font-family:Georgia,"Times New Roman",serif;font-size:17px;background:#fffdf8;border-left:4px solid var(--accent);
+  padding:10px 12px;margin:8px 0;border-radius:6px}
+.check{display:flex;align-items:center;gap:8px;font-size:15px;margin:4px 0 14px}
+.check input{width:22px;height:22px}
+ul.plain{list-style:none;padding:0;margin:0}
+ul.plain li{padding:10px 0;border-bottom:1px solid var(--line)}
+.sys{display:block;border:1px solid var(--line);border-radius:10px;padding:10px;margin:6px 0;background:#fff;font-size:15px;width:100%;text-align:left}
+.sys.on{border-color:var(--accent);background:var(--accent2)}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.35);display:flex;align-items:flex-end;justify-content:center;z-index:10}
+.sheet{background:var(--card);width:100%;max-width:560px;border-radius:18px 18px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom))}
+.sheet .btn{display:block;width:100%;margin-top:10px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(80px + env(safe-area-inset-bottom));
+  background:#333;color:#fff;padding:10px 16px;border-radius:999px;font-size:14px;z-index:20}
+.badges{display:flex;flex-wrap:wrap;gap:8px}
+.badge{font-size:13px;border-radius:10px;padding:6px 10px;border:1px solid var(--line);color:var(--sub)}
+.badge.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+a{color:var(--accent)}
+</style>
+</head>
+<body>
+<header>
+  <h1>よむよむ 洋書多読</h1>
+  <div class="meta" id="hdr"></div>
+</header>
+<main id="app"></main>
+<nav id="nav">
+  <button data-tab="pick"><span class="ic">📖</span>えらぶ</button>
+  <button data-tab="want"><span class="ic">🔖</span>よみたい</button>
+  <button data-tab="log"><span class="ic">📈</span>きろく</button>
+  <button data-tab="settings"><span class="ic">⚙️</span>せってい</button>
+</nav>
+<script>
+"use strict";
+/* =========================================================
+   候補の本（v1：入門〜Stage 1）
+   出典：
+   - src "hirakata": 枚方市「Macmillan Readersシリーズ一覧」
+   - src "shizuoka": 静岡市立図書館「Oxford Bookworms」一覧
+   YL（読みやすさレベル）はSSS英語多読研究会／日本多読学会の指標を
+   上記の図書館一覧が載せている値のまま使っています。
+   このデータを一般公開する前に、権利者への確認が必要です。
+   ========================================================= */
+var SOURCES = {
+  hirakata: {name:"枚方市 Macmillan Readersシリーズ一覧",
+    url:"https://www.city.hirakata.osaka.jp/cmsfiles/contents/0000034/34042/rist_Macmillan_Readers_series.pdf"},
+  shizuoka: {name:"静岡市立図書館 Oxford Bookworms一覧",
+    url:"https://www.toshokan.city.shizuoka.jp/assets/Oxford%20bookworms.pdf"}
+};
+var BOOKS = [
+ // Macmillan Readers Starter
+ ["9781405077880","Alissa","Macmillan Readers Starter",0.8,0.8,763,"hirakata"],
+ ["9781405077897","Blue Fins","Macmillan Readers Starter",0.8,0.8,665,"hirakata"],
+ ["9781405077903","L.A. Detective","Macmillan Readers Starter",0.8,0.8,714,"hirakata"],
+ ["9781405077934","The Magic Barber","Macmillan Readers Starter",0.8,0.8,536,"hirakata"],
+ ["9781405077910","The Lost Ship","Macmillan Readers Starter",0.8,0.8,734,"hirakata"],
+ ["9781405077927","Lucky Number","Macmillan Readers Starter",0.8,0.8,492,"hirakata"],
+ ["9781405078009","In the Frame","Macmillan Readers Starter",0.8,0.8,548,"hirakata"],
+ ["9781405077941","Photo Finish","Macmillan Readers Starter",0.8,0.8,901,"hirakata"],
+ ["9781405077965","Shooting Stars","Macmillan Readers Starter",0.8,0.8,692,"hirakata"],
+ // Oxford Bookworms Starters
+ ["9780194234115","A Connecticut Yankee in King Arthur's Court","Oxford Bookworms Starters",0.8,0.8,890,"shizuoka"],
+ ["9780194234207","Drive into Danger","Oxford Bookworms Starters",0.9,0.9,1400,"shizuoka"],
+ ["9780194234122","Escape","Oxford Bookworms Starters",0.8,0.8,930,"shizuoka"],
+ ["9780194234221","Girl on a Motorcycle","Oxford Bookworms Starters",0.9,0.9,1300,"shizuoka"],
+ ["9780194234139","Give Us the Money","Oxford Bookworms Starters",0.8,0.8,690,"shizuoka"],
+ ["9780194234146","King Arthur","Oxford Bookworms Starters",0.8,0.8,1140,"shizuoka"],
+ ["9780194232326","Oranges in the Snow","Oxford Bookworms Starters",1.0,1.2,1500,"shizuoka"],
+ ["9780194234160","Robin Hood","Oxford Bookworms Starters",0.8,0.8,960,"shizuoka"],
+ ["9780194234269","Sally's Phone","Oxford Bookworms Starters",0.9,0.9,1400,"shizuoka"],
+ ["9780194234306","Survive!","Oxford Bookworms Starters",1.0,1.2,1540,"shizuoka"],
+ ["9780194234184","Taxi of Terror","Oxford Bookworms Starters",0.8,0.8,970,"shizuoka"],
+ ["9780194234214","The Fifteenth Character","Oxford Bookworms Starters",0.9,0.9,1400,"shizuoka"],
+ ["9780194234153","The Ransom of Red Chief","Oxford Bookworms Starters",0.8,0.8,890,"shizuoka"],
+ ["9780194234313","The White Stones","Oxford Bookworms Starters",1.0,1.2,1850,"shizuoka"],
+ ["9780194234191","Vampire Killer","Oxford Bookworms Starters",0.8,0.8,1160,"shizuoka"],
+ ["9780194234283","Mystery in London","Oxford Bookworms Library Starter",1.0,1.2,1450,"shizuoka"],
+ ["9780194794336","The Girl with Green Eyes","Oxford Bookworms Library Starter",0.9,0.9,1550,"shizuoka"],
+ // Oxford Bookworms Stage 1（ステップアップ用）
+ ["9780194228701","Diana: Princess of Wales","Oxford Bookworms Factfiles Stage 1",1.8,2.0,3200,"shizuoka"],
+ ["9780194228466","Flight","Oxford Bookworms Factfiles Stage 1",1.8,2.0,2900,"shizuoka"],
+ ["9780194228107","Kings and Queens of Britain","Oxford Bookworms Factfiles Stage 1",1.8,2.0,3200,"shizuoka"],
+ ["9780194228497","Scotland","Oxford Bookworms Factfiles Stage 1",1.8,2.0,3200,"shizuoka"],
+ ["9780194233583","Washington D.C.","Oxford Bookworms Factfiles Stage 1",1.8,2.0,3200,"shizuoka"],
+ ["9780194228558","The Murder of Mary Jones","Oxford Bookworms Playscripts Stage 1",1.8,2.0,5800,"shizuoka"],
+ ["9780194789028","Christmas in Prague","Oxford Bookworms Library Stage 1",2.0,2.2,4720,"shizuoka"],
+ ["9780194789042","The Elephant Man","Oxford Bookworms Library Stage 1",2.0,2.2,5400,"shizuoka"],
+ ["9780194022675","Hachiko: Japan's Most Faithful Dog","Oxford Bookworms Library Stage 1",2.0,2.2,4724,"shizuoka"],
+ ["9780194789264","The Wonderful Wizard of Oz","Oxford Bookworms Library Stage 1",2.0,2.2,5440,"shizuoka"]
+].map(function(r){return {isbn:r[0],title:r[1],series:r[2],ylMin:r[3],ylMax:r[4],yl:(r[3]+r[4])/2,words:r[5],src:r[6]};});
+var BOOK_BY_ISBN = {};
+BOOKS.forEach(function(b){BOOK_BY_ISBN[b.isbn]=b;});
+
+var PREFS = ["北海道","青森県","岩手県","宮城県","秋田県","山形県","福島県","茨城県","栃木県","群馬県","埼玉県","千葉県","東京都","神奈川県","新潟県","富山県","石川県","福井県","山梨県","長野県","岐阜県","静岡県","愛知県","三重県","滋賀県","京都府","大阪府","兵庫県","奈良県","和歌山県","鳥取県","島根県","岡山県","広島県","山口県","徳島県","香川県","愛媛県","高知県","福岡県","佐賀県","長崎県","熊本県","大分県","宮崎県","鹿児島県","沖縄県"];
+
+/* レベル判定用の短文（このアプリ用に書いたもの。YLの公式な判定ではありません） */
+var PLACEMENT = [
+ {lv:0.8, text:"Tom has a red ball. He throws the ball. His dog runs. The dog gets the ball. Tom is happy. The dog is happy, too."},
+ {lv:1.0, text:"Mika gets up at seven every morning. Today it is raining, so she takes the bus to work. On the bus, she sees an old friend from school. They talk and laugh. Mika is late for work, but she does not mind."},
+ {lv:1.8, text:"When Ken opened the old box in his grandfather's house, he found a letter. It was written fifty years ago, and it was addressed to a woman he had never heard of. Ken decided to find out who she was, and why the letter had never been sent."}
+];
+var MILESTONES = [10000,30000,50000,100000,300000,1000000];
+var STEP = {easy:0.1, ok:0.03, hard:-0.1};   // 読後の3択でレベルを動かす幅
+var LV_MIN = 0.5, LV_MAX = 3.0, RANGE = 0.3;
+var CACHE_MS = 12*60*60*1000;                // 蔵書照会の結果を使い回す時間（12時間）
+
+/* ---------- 保存 ---------- */
+var KEY = "yomuyomu_v1";
+function defaults(){
+  return {appkey:"", pref:"千葉県", city:"柏市", systemid:"", systemname:"", libs:{},
+    level:null, covers:true, books:{}, log:[], holdings:{}};
+}
+var S = (function(){
+  try{ var s = JSON.parse(localStorage.getItem(KEY)||"null"); if(s){ var d=defaults(); for(var k in d){ if(!(k in s)) s[k]=d[k]; } return s; } }catch(e){}
+  return defaults();
+})();
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){ toast("保存できませんでした"); } }
+
+/* ---------- 小道具 ---------- */
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
+function safeUrl(u){ return (typeof u==="string" && /^https?:\/\//i.test(u)) ? u : ""; }
+function isbn10(i13){
+  if(!/^978\d{10}$/.test(i13)) return i13;
+  var b = i13.slice(3,12), s=0;
+  for(var i=0;i<9;i++) s += (+b[i])*(10-i);
+  var c = (11 - s%11)%11;
+  return b + (c===10?"X":String(c));
+}
+function fmt(n){ return Number(n).toLocaleString("ja-JP"); }
+function yl(b){ return b.ylMin===b.ylMax ? b.ylMin.toFixed(1) : b.ylMin.toFixed(1)+"〜"+b.ylMax.toFixed(1); }
+function clampLv(v){ return Math.round(Math.min(LV_MAX, Math.max(LV_MIN, v))*100)/100; }
+function totalWords(){ return S.log.reduce(function(a,r){return a+(r.words||0);},0); }
+function toast(msg){
+  var t=document.createElement("div"); t.className="toast"; t.textContent=msg;
+  document.body.appendChild(t); setTimeout(function(){t.remove();},2200);
+}
+function sleep(ms){ return new Promise(function(r){setTimeout(r,ms);}); }
+
+/* ---------- カーリル図書館API（JSONP） ---------- */
+var cbSeq = 0;
+function jsonp(base, params){
+  return new Promise(function(resolve, reject){
+    var name = "__calil_cb" + (++cbSeq) + "_" + Date.now();
+    var sc = document.createElement("script");
+    var done = false;
+    var timer = setTimeout(function(){ finish(); reject(new Error("timeout")); }, 20000);
+    function finish(){ done=true; clearTimeout(timer); try{ delete window[name]; }catch(e){ window[name]=undefined; } if(sc.parentNode) sc.parentNode.removeChild(sc); }
+    window[name] = function(data){ if(done) return; finish(); resolve(data); };
+    var q = Object.keys(params).map(function(k){ return encodeURIComponent(k)+"="+encodeURIComponent(params[k]); });
+    q.push("callback="+name);
+    sc.src = base + "?" + q.join("&");
+    sc.onerror = function(){ if(done) return; finish(); reject(new Error("network")); };
+    document.head.appendChild(sc);
+  });
+}
+function calilLibrary(pref, city){
+  var p = {appkey:S.appkey, pref:pref, format:"json"};
+  if(city) p.city = city;
+  return jsonp("https://api.calil.jp/library", p);
+}
+// ISBNの配列を照会し、{isbn:{status, libkey, reserveurl}} を返す
+async function calilCheck(isbns, systemid, onProgress){
+  var out = {}, complete = true;
+  for(var i=0;i<isbns.length;i+=100){           // 1セッション最大100冊
+    var chunk = isbns.slice(i,i+100);
+    var r = await jsonp("https://api.calil.jp/check", {appkey:S.appkey, isbn:chunk.join(","), systemid:systemid, format:"json"});
+    merge(r);
+    var guard = 0;
+    while(r && String(r["continue"])==="1" && r.session && guard < 60){
+      await sleep(2500);                          // 仕様：2秒以上あける
+      r = await jsonp("https://api.calil.jp/check", {session:r.session, format:"json"});
+      merge(r); guard++;
+    }
+    if(r && String(r["continue"])==="1") complete = false;
+  }
+  return {books:out, complete:complete};
+  function merge(r){
+    if(!r || !r.books) return;
+    Object.keys(r.books).forEach(function(isbn){
+      var e = r.books[isbn] && r.books[isbn][systemid];
+      if(!e) return;
+      var key = String(isbn).replace(/-/g,"");
+      out[key] = {status:e.status, libkey:e.libkey||{}, reserveurl:e.reserveurl||""};
+      if(onProgress) onProgress(Object.keys(out).length, isbns.length);
+    });
+  }
+}
+function holding(isbn){
+  var h = S.holdings[S.systemid]; if(!h || !h.books) return null;
+  return h.books[isbn] || null;
+}
+function isHeld(isbn){
+  var e = holding(isbn);
+  if(!e || (e.status!=="OK" && e.status!=="Cache")) return false;
+  var lk = e.libkey||{};
+  return Object.keys(lk).some(function(k){ return lk[k] && lk[k]!=="蔵書なし"; });
+}
+var checking = false;
+async function refreshHoldings(force){
+  if(!S.appkey || !S.systemid || checking) return;
+  var h = S.holdings[S.systemid];
+  if(!force && h && h.checkedAt && Date.now()-h.checkedAt < CACHE_MS && h.complete) return;
+  checking = true; render();
+  try{
+    var rr = await calilCheck(BOOKS.map(function(b){return b.isbn;}), S.systemid, function(n,all){
+      var el=document.getElementById("prog"); if(el) el.textContent = "図書館に問い合わせ中… "+n+" / "+all+" 冊";
+    });
+    var complete = rr.complete;
+    S.holdings[S.systemid] = {checkedAt:Date.now(), books:rr.books, complete:complete};
+    save();
+    if(!complete) toast("一部の本はまだ確認中です。あとでもう一度確かめてください");
+  }catch(e){
+    toast(e.message==="timeout" ? "図書館の応答がありませんでした" : "図書館に問い合わせできませんでした（キーと通信を確認）");
+  }
+  checking = false; render();
+}
+
+/* ---------- 表示部品 ---------- */
+function coverHtml(b, size){
+  var cls = "cover" + (size? " "+size : "");
+  var fallback = '<span>'+esc(b.title)+'</span>';
+  if(!S.covers) return '<div class="'+cls+'">'+fallback+'</div>';
+  // 表紙画像：Open Library Covers API（見つからなければ書名で代用）
+  return '<div class="'+cls+'" data-fb="'+esc(b.title)+'"><img loading="lazy" referrerpolicy="no-referrer" alt="" src="https://covers.openlibrary.org/b/isbn/'+b.isbn+'-M.jpg?default=false" onerror="coverFail(this)"></div>';
+}
+window.coverFail = function(img){
+  var d = img.parentNode; var s = document.createElement("span"); s.textContent = d.getAttribute("data-fb")||""; d.innerHTML=""; d.appendChild(s);
+};
+function libLines(isbn){
+  var e = holding(isbn); if(!e) return '<div class="lib muted">蔵書は未確認です</div>';
+  var lk = e.libkey||{}, names = Object.keys(lk);
+  var parts = names.map(function(k){
+    var info = S.libs[k] || {};
+    var link = "https://calil.jp/library/search?s="+encodeURIComponent(S.systemid)+"&k="+encodeURIComponent(k);
+    return '<a href="'+esc(link)+'" target="_blank" rel="noopener">'+esc(info.short||k)+'</a>：'+esc(lk[k]);
+  });
+  var html = '<div class="lib">'+esc(S.systemname||"図書館")+'　'+(parts.length?parts.join("、"):"蔵書なし")+'</div>';
+  html += '<div class="lib"><a href="https://calil.jp/book/'+esc(isbn10(isbn))+'" target="_blank" rel="noopener">カーリルで見る</a>';
+  var ru = safeUrl(e.reserveurl);
+  if(ru) html += '　<a href="'+esc(ru)+'" target="_blank" rel="noopener">図書館で予約する</a>';
+  html += '</div>';
+  return html;
+}
+function bookInfo(b){
+  return '<div class="title">'+esc(b.title)+'</div>'+
+    '<div class="tags"><span class="tag">YL '+yl(b)+'</span><span class="tag">'+fmt(b.words)+'語</span></div>'+
+    '<div class="muted">'+esc(b.series)+'</div>';
+}
+
+/* ---------- 画面 ---------- */
+var tab = "pick";
+var setupStep = null;
+function render(){
+  var app = document.getElementById("app");
+  var hdr = document.getElementById("hdr");
+  hdr.textContent = (S.level!=null ? "いまのレベル YL "+S.level.toFixed(2)+"　" : "") + "累計 "+fmt(totalWords())+" 語";
+  document.querySelectorAll("#nav button").forEach(function(b){ b.classList.toggle("on", b.dataset.tab===tab); });
+  if(!S.appkey || !S.systemid || S.level==null){
+    if(tab!=="settings") { app.innerHTML = setupView(); bindSetup(); return; }
+  }
+  if(tab==="pick") app.innerHTML = pickView();
+  else if(tab==="want") app.innerHTML = wantView();
+  else if(tab==="log") app.innerHTML = logView();
+  else app.innerHTML = settingsView();
+  bind();
+}
+
+function setupView(){
+  var h = '<div class="card"><h2>はじめに</h2><p class="muted">3つ設定すると使えるようになります。データはこのスマホの中にだけ保存します。</p>';
+  h += '<p>'+(S.appkey?"✅":"①")+' カーリルのアプリケーションキー<br>'+(S.systemid?"✅":"②")+' 使う図書館<br>'+(S.level!=null?"✅":"③")+' はじめのレベル</p></div>';
+  if(!S.appkey){
+    h += '<div class="card"><h2>① アプリケーションキー</h2><p class="muted">カーリルで申請したキーを貼り付けてください。</p>'+
+      '<input id="appkey" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="アプリケーションキー">'+
+      '<p><button class="btn" id="saveKey" style="width:100%">保存する</button></p></div>';
+    return h;
+  }
+  if(!S.systemid){ return h + libraryPicker(); }
+  return h + placementView();
+}
+function libraryPicker(){
+  var opts = PREFS.map(function(p){ return '<option'+(p===S.pref?" selected":"")+'>'+p+'</option>'; }).join("");
+  return '<div class="card"><h2>② 使う図書館</h2>'+
+    '<label>都道府県</label><select id="pref">'+opts+'</select>'+
+    '<label>市区町村</label><input id="city" value="'+esc(S.city)+'" placeholder="例：柏市">'+
+    '<p><button class="btn" id="findLib" style="width:100%">図書館をさがす</button></p>'+
+    '<div id="sysList"></div></div>';
+}
+function placementView(){
+  var h = '<div class="card"><h2>③ はじめのレベル</h2><p class="muted">次の英文のうち、辞書を使わずに止まらず読めたものに印をつけてください。目安を決めるだけなので、あとで自動で調整されます。</p>';
+  PLACEMENT.forEach(function(p,i){
+    h += '<div class="passage">'+esc(p.text)+'</div><label class="check"><input type="checkbox" class="pl" data-i="'+i+'"> 楽に読めた</label>';
+  });
+  h += '<button class="btn" id="setLevel" style="width:100%">レベルを決める</button></div>';
+  return h;
+}
+function bindSetup(){
+  var k = document.getElementById("saveKey");
+  if(k) k.onclick = function(){
+    var v = document.getElementById("appkey").value.trim();
+    if(!v){ toast("キーを入力してください"); return; }
+    S.appkey = v; save(); render();
+  };
+  bindLibraryPicker();
+  var sl = document.getElementById("setLevel");
+  if(sl) sl.onclick = function(){
+    var lv = 0.7;
+    document.querySelectorAll(".pl").forEach(function(c){ if(c.checked) lv = Math.max(lv, PLACEMENT[+c.dataset.i].lv); });
+    S.level = clampLv(lv); save(); tab="pick"; render(); refreshHoldings(false);
+  };
+}
+function bindLibraryPicker(){
+  var f = document.getElementById("findLib");
+  if(!f) return;
+  f.onclick = async function(){
+    var pref = document.getElementById("pref").value, city = document.getElementById("city").value.trim();
+    var box = document.getElementById("sysList");
+    box.innerHTML = '<p class="muted">さがしています…</p>';
+    try{
+      var libs = await calilLibrary(pref, city);
+      if(!Array.isArray(libs) || !libs.length){ box.innerHTML = '<p class="warn">見つかりませんでした。市区町村名を確かめてください。</p>'; return; }
+      var sys = {};
+      libs.forEach(function(l){
+        if(!sys[l.systemid]) sys[l.systemid] = {name:l.systemname, libs:[]};
+        sys[l.systemid].libs.push(l);
+      });
+      box.innerHTML = '<p class="muted">使う図書館を選んでください（同じ市の館はまとめて照会されます）。</p>' +
+        Object.keys(sys).map(function(id){
+          return '<button class="sys" data-id="'+esc(id)+'"><b>'+esc(sys[id].name)+'</b><br><span class="muted">'+sys[id].libs.length+'館：'+esc(sys[id].libs.slice(0,4).map(function(l){return l.short||l.formal;}).join("、"))+(sys[id].libs.length>4?"ほか":"")+'</span></button>';
+        }).join("");
+      box.querySelectorAll(".sys").forEach(function(btn){
+        btn.onclick = function(){
+          var id = btn.dataset.id;
+          S.pref = pref; S.city = city; S.systemid = id; S.systemname = sys[id].name; S.libs = {};
+          sys[id].libs.forEach(function(l){ S.libs[l.libkey] = {short:l.short||l.formal, formal:l.formal, libid:l.libid}; });
+          save(); toast(S.systemname+"に設定しました"); render(); refreshHoldings(true);
+        };
+      });
+    }catch(e){
+      box.innerHTML = '<p class="warn">図書館の一覧を取得できませんでした。キーと通信を確かめてください。</p>';
+    }
+  };
+}
+
+function candidates(){
+  return BOOKS.filter(function(b){ return isHeld(b.isbn) && !S.books[b.isbn]; })
+    .sort(function(a,b){ return Math.abs(a.yl-S.level)-Math.abs(b.yl-S.level) || a.words-b.words; });
+}
+function pickView(){
+  var h = S.holdings[S.systemid];
+  if(checking) return '<div class="card"><p id="prog">図書館に問い合わせ中…</p><p class="muted">'+esc(S.systemname)+'にある本だけを表示するため、候補'+BOOKS.length+'冊を順に確認しています。</p></div>';
+  if(!h) return '<div class="card"><p>まだ蔵書を確認していません。</p><button class="btn" id="recheck" style="width:100%">'+esc(S.systemname)+'の蔵書を確認する</button></div>';
+  var heldCount = BOOKS.filter(function(b){return isHeld(b.isbn);}).length;
+  var list = candidates();
+  var near = list.filter(function(b){ return Math.abs(b.yl-S.level) <= RANGE; });
+  var html = '<p class="muted">候補'+BOOKS.length+'冊のうち、'+esc(S.systemname)+'にあるのは'+heldCount+'冊です。</p>';
+  if(!list.length){
+    html += '<div class="card"><p>いま選べる本がありません。</p><p class="muted">「いまはよまない」にした本は、せってい画面で戻せます。候補の本は今後の版で増やします。</p></div>';
+  } else {
+    var b = list[0];
+    var note = near.length ? "" : '<p class="warn">いまのレベルに近い本がないため、いちばん近い本を出しています。</p>';
+    html += '<div class="card">'+note+coverHtml(b,"big")+bookInfo(b)+libLines(b.isbn)+
+      '<div class="row" style="margin-top:14px"><button class="btn" data-act="want" data-isbn="'+b.isbn+'">よみたい</button>'+
+      '<button class="btn ghost" data-act="skip" data-isbn="'+b.isbn+'">いまはよまない</button></div></div>';
+    html += '<p class="muted">レベル YL '+S.level.toFixed(2)+'±'+RANGE+' の本：'+near.length+'冊</p>';
+  }
+  html += '<p><button class="btn sub small" id="recheck">蔵書と貸出状況を確認しなおす</button></p>';
+  html += '<p class="muted">前回の確認：'+new Date(h.checkedAt).toLocaleString("ja-JP")+'</p>';
+  return html;
+}
+function wantView(){
+  var items = BOOKS.filter(function(b){ var s=S.books[b.isbn]; return s && s.state==="want"; });
+  if(!items.length) return '<div class="card"><p>「よみたい」にした本はまだありません。</p></div>';
+  return items.map(function(b){
+    return '<div class="card"><div class="book">'+coverHtml(b)+'<div style="flex:1">'+bookInfo(b)+'</div></div>'+libLines(b.isbn)+
+      '<div class="row" style="margin-top:12px"><button class="btn" data-act="done" data-isbn="'+b.isbn+'">よみおわった</button>'+
+      '<button class="btn ghost small" data-act="unwant" data-isbn="'+b.isbn+'">やめる</button></div></div>';
+  }).join("");
+}
+function logView(){
+  var tw = totalWords();
+  var next = MILESTONES.filter(function(m){return m>tw;})[0];
+  var prev = MILESTONES.filter(function(m){return m<=tw;}).pop()||0;
+  var pct = next ? Math.round((tw-prev)/(next-prev)*100) : 100;
+  var h = '<div class="stat"><div><b>'+fmt(tw)+'</b><span>累計語数</span></div><div><b>'+S.log.length+'</b><span>読んだ冊数</span></div><div><b>'+(S.level!=null?S.level.toFixed(2):"-")+'</b><span>いまのYL</span></div></div>';
+  h += '<div class="card" style="margin-top:14px"><h2>次の目標</h2>'+(next?'<div>'+fmt(next)+'語まで あと'+fmt(next-tw)+'語</div><div class="bar"><i style="width:'+pct+'%"></i></div>':'<div>すべての目標に届きました</div>')+
+    '<div class="badges" style="margin-top:8px">'+MILESTONES.map(function(m){return '<span class="badge'+(tw>=m?" on":"")+'">'+(m>=10000?fmt(m/10000)+"万":fmt(m))+'語</span>';}).join("")+'</div></div>';
+  var lab = {easy:"かんたん",ok:"ちょうど",hard:"むずかしい"};
+  h += '<div class="card"><h2>読んだ本</h2>';
+  if(!S.log.length) h += '<p class="muted">まだありません。</p>';
+  else h += '<ul class="plain">'+S.log.slice().reverse().map(function(r){
+      return '<li><b>'+esc(r.title)+'</b><br><span class="muted">'+esc(r.date)+'　'+fmt(r.words)+'語　'+esc(lab[r.rating]||"")+'</span></li>';
+    }).join("")+'</ul>';
+  return h + '</div>';
+}
+function settingsView(){
+  var skipped = BOOKS.filter(function(b){ var s=S.books[b.isbn]; return s && s.state==="skip"; }).length;
+  var h = '<div class="card"><h2>図書館</h2><p>'+(S.systemname?esc(S.systemname):"未設定")+'</p>';
+  h += libraryPicker().replace('<div class="card"><h2>② 使う図書館</h2>','').replace(/<\/div>$/,'');
+  h += '</div>';
+  h += '<div class="card"><h2>カーリルのアプリケーションキー</h2><p class="muted">このスマホの中にだけ保存しています。</p>'+
+    '<input id="appkey2" autocomplete="off" autocapitalize="off" spellcheck="false" value="'+esc(S.appkey)+'">'+
+    '<p><button class="btn small" id="saveKey2">キーを保存</button></p></div>';
+  h += '<div class="card"><h2>表示</h2><label class="check"><input type="checkbox" id="covers"'+(S.covers?" checked":"")+'> 表紙画像を表示する（Open Libraryから読み込み）</label>'+
+    '<p><button class="btn sub small" id="redoLevel">レベル判定をやりなおす</button></p>'+
+    '<p><button class="btn sub small" id="unskip"'+(skipped?"":" disabled")+'>「いまはよまない」にした本を戻す（'+skipped+'冊）</button></p></div>';
+  h += '<div class="card"><h2>記録のバックアップ</h2><p class="muted">機種変更のときなどに使います。</p>'+
+    '<div class="row"><button class="btn sub small" id="exp">書き出す</button><button class="btn sub small" id="imp">読み込む</button></div>'+
+    '<input type="file" id="impFile" accept="application/json,.json" style="display:none"></div>';
+  h += '<div class="card"><h2>出典</h2><p class="muted">蔵書・貸出状況：<a href="https://calil.jp/" target="_blank" rel="noopener">カーリル</a>（図書館API）<br>'+
+    '候補の本・YL・語数：'+Object.keys(SOURCES).map(function(k){return '<a href="'+SOURCES[k].url+'" target="_blank" rel="noopener">'+esc(SOURCES[k].name)+'</a>';}).join("、")+
+    '（YLはSSS英語多読研究会・日本多読学会の指標）<br>表紙画像：<a href="https://openlibrary.org/" target="_blank" rel="noopener">Open Library</a></p></div>';
+  h += '<p><button class="btn ghost small" id="reset">すべての記録と設定を消す</button></p>';
+  return h;
+}
+
+function bind(){
+  document.querySelectorAll("[data-act]").forEach(function(el){
+    el.onclick = function(){ act(el.dataset.act, el.dataset.isbn); };
+  });
+  var rc = document.getElementById("recheck"); if(rc) rc.onclick = function(){ refreshHoldings(true); };
+  bindLibraryPicker();
+  var k2 = document.getElementById("saveKey2"); if(k2) k2.onclick = function(){
+    var v = document.getElementById("appkey2").value.trim(); if(!v){ toast("キーを入力してください"); return; }
+    S.appkey = v; save(); toast("保存しました");
+  };
+  var cv = document.getElementById("covers"); if(cv) cv.onchange = function(){ S.covers = cv.checked; save(); };
+  var rl = document.getElementById("redoLevel"); if(rl) rl.onclick = function(){ S.level = null; save(); tab="pick"; render(); };
+  var us = document.getElementById("unskip"); if(us) us.onclick = function(){
+    Object.keys(S.books).forEach(function(i){ if(S.books[i].state==="skip") delete S.books[i]; }); save(); toast("戻しました"); render();
+  };
+  var ex = document.getElementById("exp"); if(ex) ex.onclick = function(){
+    var data = JSON.parse(JSON.stringify(S)); delete data.appkey;   // キーは書き出さない
+    var blob = new Blob([JSON.stringify(data,null,1)], {type:"application/json"});
+    var a = document.createElement("a"); a.href = URL.createObjectURL(blob);
+    a.download = "yomuyomu-"+new Date().toISOString().slice(0,10)+".json"; document.body.appendChild(a); a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  };
+  var im = document.getElementById("imp"), f = document.getElementById("impFile");
+  if(im) im.onclick = function(){ f.click(); };
+  if(f) f.onchange = function(){
+    var file = f.files[0]; if(!file) return;
+    var r = new FileReader();
+    r.onload = function(){
+      try{
+        var d = JSON.parse(r.result); if(!d || !Array.isArray(d.log)) throw 0;
+        var key = S.appkey; var base = defaults();
+        Object.keys(base).forEach(function(k){ if(k in d) base[k]=d[k]; });
+        base.appkey = key; S = base; save(); toast("読み込みました"); render();
+      }catch(e){ toast("読み込めませんでした"); }
+    };
+    r.readAsText(file);
+  };
+  var rs = document.getElementById("reset"); if(rs) rs.onclick = function(){
+    if(confirm("記録・設定・キーをすべて消します。よろしいですか？")){ localStorage.removeItem(KEY); S = defaults(); tab="pick"; render(); }
+  };
+}
+
+function act(a, isbn){
+  var b = BOOK_BY_ISBN[isbn]; if(!b) return;
+  if(a==="want"){ S.books[isbn] = {state:"want", at:Date.now()}; save(); toast("「よみたい」に入れました"); render(); }
+  else if(a==="skip"){ S.books[isbn] = {state:"skip", at:Date.now()}; save(); render(); }
+  else if(a==="unwant"){ delete S.books[isbn]; save(); render(); }
+  else if(a==="done"){ askRating(b); }
+}
+function askRating(b){
+  var ov = document.createElement("div"); ov.className="overlay";
+  ov.innerHTML = '<div class="sheet"><h2>'+esc(b.title)+'</h2><p class="muted">読んでみてどうでしたか？次に出す本のレベルを調整します。</p>'+
+    '<button class="btn" data-r="easy">かんたん</button><button class="btn" data-r="ok">ちょうど</button><button class="btn" data-r="hard">むずかしい</button>'+
+    '<button class="btn ghost" data-r="">キャンセル</button></div>';
+  document.body.appendChild(ov);
+  ov.addEventListener("click", function(e){
+    var t = e.target.closest("[data-r]"); if(!t && e.target!==ov) return;
+    var r = t ? t.dataset.r : "";
+    ov.remove();
+    if(!r) return;
+    var before = totalWords(), oldLv = S.level;
+    S.level = clampLv(S.level + STEP[r]);
+    S.books[b.isbn] = {state:"read", at:Date.now(), rating:r};
+    S.log.push({isbn:b.isbn, title:b.title, words:b.words, rating:r, date:new Date().toLocaleDateString("ja-JP"), lvBefore:oldLv, lvAfter:S.level});
+    save();
+    var after = totalWords();
+    var hit = MILESTONES.filter(function(m){ return before<m && after>=m; }).pop();
+    toast(hit ? "🎉 累計"+fmt(hit)+"語に届きました" : "+"+fmt(b.words)+"語　YL "+S.level.toFixed(2));
+    render();
+  });
+}
+
+document.querySelectorAll("#nav button").forEach(function(b){
+  b.onclick = function(){ tab = b.dataset.tab; render(); window.scrollTo(0,0); };
+});
+render();
+if(S.appkey && S.systemid && S.level!=null) refreshHoldings(false);
+</script>
+</body>
+</html>
